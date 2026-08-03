@@ -75,6 +75,7 @@ class SettingController extends Controller
         try {
             Setting::where('id', $id)->update([
                 'title' => $request->title,
+                'text' => $request->text,
                 'description' => $request->description,
                 'keywords' => $request->keywords,
             ]);

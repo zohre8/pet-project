@@ -9,7 +9,7 @@
     <script src="{{asset('assets/front/js/megaMenu.js')}}"></script>
     <script src="{{asset('assets/front/js/app.js')}}"></script>
     <script src="{{asset('assets/front/js/sweetalert.js')}}"></script>
-
+    <script src="{{asset('assets/front/plugin/nouislider/nouislider.min.js')}}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     @stack('scripts')
     <!-- initial config contact button  -->
@@ -57,8 +57,125 @@
             });
         @endif
 
+        //live - search
+        let searchTimer;
 
-        document.addEventListener('DOMContentLoaded', function () {
+        $('#searchInput').on('keyup', function(){
+
+            clearTimeout(searchTimer);
+
+            let value = $(this).val();
+
+            searchTimer = setTimeout(function(){
+
+                if(value.length < 3){
+
+                    $('#searchResult').html('');
+                    return;
+
+                }
+
+                $.ajax({
+
+                url:"{{ route('front.search.suggest') }}",
+                    type:'GET',
+                    data:{
+                        q:value
+                    },
+
+                    success:function(data){
+                        let html='';
+                        if(data.products.length){
+
+                            html += `
+                            <div class="p-2 border-bottom">
+                                <b>محصولات</b>
+                            </div>
+                            `;
+
+                            data.products.forEach(function(item){
+                                html += `
+                                <a href="{{ route('front.search') }}?q=${item.title}">
+                                    <div class="p-2 border-bottom">
+                                        ${item.title}
+                                    </div>
+                                </a>
+                                `;
+                            });
+                        }
+                        if(data.brands.length){
+
+                            html += `
+                            <div class="p-2 border-bottom">
+                                <b>برندها</b>
+                            </div>
+                            `;
+                            data.brands.forEach(function(item){
+
+                                html += `
+                                <a href="{{ route('front.search') }}?q=${item.title}">
+                                    <div class="p-2 border-bottom">
+                                        ${item.title}
+                                    </div>
+                                </a>
+                                `;
+
+                            });
+                        }
+                        if(data.categories.length){
+
+                            html += `
+                            <div class="p-2 border-bottom">
+                                <b>دسته‌بندی‌ها</b>
+                            </div>
+                            `;
+
+                           data.categories.forEach(function(item){
+                                html += `
+                                    <a href="{{ route('front.search') }}?q=${item.title}">
+                                        <div class="p-2 border-bottom">
+                                            ${item.title}
+                                        </div>
+                                    </a>
+                                `;
+                            });
+                        }
+
+                        if(html === ''){
+                            html = `
+                                <div class="text-center py-4 ">
+                                    <i class="bi bi-search fs-3 d-block mb-2"></i>
+                                    موردی یافت نشد
+                                </div>
+                            `;
+                        }
+
+                        $('#searchResult').html(html);
+
+
+                    }
+
+
+                });
+
+
+            },300);
+
+
+        });
+
+        $('#searchInput').on('keypress', function(e){
+            if(e.which == 13){
+                let value = $(this).val().trim();
+                if(value.length >= 2){
+                    window.location.href = "{{ route('front.search') }}?q=" + value;
+                }
+            }
+        });
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
             const msg = document.getElementById('confirmationMessage');
 
             if (msg) {
@@ -107,4 +224,9 @@
       });
 
       stories();
+
+
+
+
+
     </script>

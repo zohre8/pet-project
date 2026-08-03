@@ -83,7 +83,7 @@
                     </ul>
                 </li>
             @endcan
-            @canany(['service_list','faq_list','menu_link_list','menu_link_list'])
+            @canany(['service_list','faq_list','landing_list'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
                         <i class="fa fa-info sidemenu_icon"></i>
@@ -93,8 +93,8 @@
                         {{-- @can('service_list')
                             <li><a href="{{route('admin.service.index')}}" class="slide-item">خدمات</a></li>
                         @endcan --}}
-                        @can('menu_link_list')
-                        <li><a href="{{route('admin.land.index')}}" class="slide-item">صفحه فرود</a></li>
+                        @can('landing_list')
+                            <li><a href="{{route('admin.land.index')}}" class="slide-item">صفحه فرود</a></li>
                         @endcan
                         @can('faq_list')
                             <li><a href="{{route('admin.faq.index')}}" class="slide-item">سوالات متداول</a></li>

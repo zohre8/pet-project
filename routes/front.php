@@ -39,6 +39,12 @@ Route::post('/compare/add', [HomeController::class, 'add_compare'])->name('compa
 Route::get('/compare/toggle/{id}', [HomeController::class, 'remove_compare'])->name('compare.remove');
 Route::post('/compare/search',[HomeController::class,'search_compare'])->name('compare.search');
 
+
+//search
+Route::get('/search', [HomeController::class, 'search'])->name('search');
+Route::get('/search/suggest', [HomeController::class, 'suggest'])->name('search.suggest');
+Route::get('/search/filter', [HomeController::class,'filter'])->name('search.filter');
+
 //login / register
 
 Route::get('/login', [HomeController::class, 'login'])->name('user.login');

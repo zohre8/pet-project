@@ -102,8 +102,17 @@
               </a>
               <div class="text-end d-xl-flex w-50 d-none">
                 <label class="d-block w-100 position-relative flex-grow-1">
-                  <input class="form-control py-3 ps-4 pe-5 rounded-3 w-100 bg-white shadow-sm border-ui" placeholder="جستجوی محصول، برند یا دسته‌بندی..." type="text" />
+                  <input
+                    id="searchInput"
+                    class="form-control py-3 ps-4 pe-5 rounded-3 w-100 bg-white shadow-sm border-ui"
+                    placeholder="جستجوی محصول، برند یا دسته‌بندی..."
+                    type="text" />
                   <span class="position-absolute me-3 end-0 top-50 translate-middle-y text-muted"><i class="bi bi-search fs-5"></i></span>
+
+                     <div id="searchResult"
+                            class="position-absolute bg-white shadow rounded-3 mt-2 w-100 text-start"
+                            style="z-index:9999;">
+                        </div>
                 </label>
               </div>
             </div>

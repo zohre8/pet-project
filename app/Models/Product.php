@@ -70,6 +70,24 @@ class Product extends Model
         return $this->hasOne(ProductVariant::class)->where('status','active')->oldestOfMany();
     }
 
+    public function getPriceRangeAttribute()
+{
+    $prices = $this->variants
+        ->where('status', 'active')
+        ->map(function ($variant) {
+
+            return $variant->vip_price > 0
+                ? $variant->vip_price
+                : $variant->price;
+
+        });
+
+    return [
+        'min' => $prices->min(),
+        'max' => $prices->max(),
+    ];
+}
+
 
     public function productServices()
     {

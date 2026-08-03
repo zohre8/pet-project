@@ -20,6 +20,7 @@ use App\Models\ProductComment;
 use App\Models\ProductQuestion;
 use App\Models\ProductVariant;
 use App\Models\ServiceProduct;
+use App\Models\Setting;
 use App\Models\Slider;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -37,11 +38,7 @@ class HomeController extends Controller
         $brands = Brand::active()->where('is_featured','yes')->orderByDesc('id')->latest()->take(10)->get();
         $banner1 = Banner::active()->where('type','index_1')->orderByDesc('id')->get();
         $banner2 = Banner::active()->where('type','index_2')->orderByDesc('id')->get();
-        $discounts = ProductVariant::active()->where('vip_price', '>', 0)
-        ->whereHas('product', function ($q) {
-            $q->active()
-            ->where('discount_status', 'active');
-        })
+        $discounts = ProductVariant::active()->hasDiscount()
         ->with(['product.photo','attribute','attributeItem'])
         ->latest()
         ->take(6)
@@ -353,38 +350,7 @@ class HomeController extends Controller
         }
     }
 
-
-
-    public function toggle(Request $request)
-    {
-        $productId = $request->product_id;
-        $compare = session('compare', []);
-        if (in_array($productId, $compare)) {
-            $compare = array_values(array_diff($compare, [$productId]));
-            session()->put('compare', $compare);
-            return response()->json([
-                'status' => 'removed',
-                'message' => 'محصول از لیست مقایسه حذف شد.',
-                'count' => count($compare)
-            ]);
-        }
-
-        if (count($compare) >= 4) {
-            return response()->json([
-                'status' => 'limit',
-                'message' => 'حداکثر ۴ محصول قابل مقایسه است.'
-            ]);
-        }
-
-        $compare[] = $productId;
-        session()->put('compare', $compare);
-        return response()->json([
-            'status' => 'added',
-            'message' => 'محصول به لیست مقایسه اضافه شد.',
-            'count' => count($compare)
-        ]);
-    }
-
+//مقایسه محصول
 
     public function index_compare()
     {
@@ -519,8 +485,261 @@ class HomeController extends Controller
         }
     }
 
+//سرچ
+
+public function suggest(Request $request)
+    {
+        $q = $request->get('q');
 
 
+        if(strlen($q) < 2){
+            return response()->json([]);
+        }
+
+
+        $products = Product::where('title','like',"%$q%")
+            ->limit(5)
+            ->get(['id','title','slug']);
+
+
+        $brands = Brand::where('title','like',"%$q%")
+            ->limit(5)
+            ->get(['id','title','slug']);
+
+
+        $categories = Category::where('title','like',"%$q%")
+            ->limit(5)
+            ->get(['id','title','slug']);
+
+
+        return response()->json([
+            'products'=>$products,
+            'brands'=>$brands,
+            'categories'=>$categories
+        ]);
+    }
+
+    public function search(Request $request)
+    {
+        $q = $request->q;
+
+        $query = ProductVariant::with([
+        'product.photo',
+        'product.brand',
+        'product.category',
+        'attributeItem',
+        'attribute'
+        ])
+        ->where('status','active')
+        ->whereHas('product', function($q2) use ($q){
+
+            $q2->where('title','like',"%{$q}%")
+                ->orWhereHas('brand',function($brand) use ($q){
+
+                    $brand->where('title','like',"%{$q}%");
+
+                })
+                ->orWhereHas('category',function($cat) use($q){
+
+                    $cat->where('title','like',"%{$q}%");
+
+                });
+
+        });
+
+        $variantIds = (clone $query)->pluck('id');
+
+        $products = $query->paginate(16)->withQueryString();
+
+        $brands = Brand::active()
+            ->where('is_featured', 'yes')
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $categories = Category::active()
+            ->whereNull('parent_id')
+            ->orderBy('sort')
+            ->get();
+
+        $variants = ProductVariant::whereIn('id', $variantIds)
+        ->where('status','active')
+        ->get();
+
+        $minPrice = $variants->min(function ($item) {
+
+        return $item->vip_price > 0
+            ? $item->vip_price
+            : $item->price;
+
+    }) ?? 0;
+
+
+    $maxPrice = $variants->max(function ($item) {
+
+        return $item->vip_price > 0
+            ? $item->vip_price
+            : $item->price;
+
+    }) ?? 0;
+
+    $shop_setting= Setting::first();
+
+        return view('front.search', compact(
+            'products',
+            'brands',
+            'categories',
+            'minPrice',
+            'maxPrice',
+            'shop_setting',
+            'q'
+        ));
+    }
+
+    public function filter(Request $request)
+    {
+        $q = trim($request->q);
+        $minPrice = (int) $request->min_price;
+        $maxPrice = (int) $request->max_price;
+        $brands = $request->brands;
+        $categories = $request->categories;
+        $discount = $request->discount;
+        $stock = $request->stock;
+        $sort = $request->sort;
+
+        $query = ProductVariant::with([
+            'product.photo',
+            'product.brand',
+            'product.category',
+            'attributeItem',
+            'attribute'
+        ])
+        ->where('status','active');
+        if($q){
+            $query->whereHas('product', function($query) use($q){
+                $query->where('title','like',"%{$q}%")
+                ->orWhereHas('brand', function($brand) use($q){
+                    $brand->where('title','like',"%{$q}%");
+                })
+                ->orWhereHas('category', function($cat) use($q){
+                    $cat->where('title','like',"%{$q}%");
+                });
+            });
+        }
+
+        $query->filterPrice($minPrice,$maxPrice);
+
+        if($brands){
+
+            $query->whereHas('product', function($q) use($brands){
+
+                $q->whereIn('brand_id',$brands);
+
+            });
+
+        }
+        if($categories){
+
+        $categoryIds = [];
+
+
+        foreach($categories as $categoryId){
+
+            $category = Category::find($categoryId);
+
+
+            if($category){
+
+                $categoryIds = array_merge(
+                    $categoryIds,
+                    $category->getAllChildrenIds()
+                );
+
+            }
+
+        }
+
+
+        $query->whereHas('product', function($q) use($categoryIds){
+
+            $q->whereIn('category_id',$categoryIds);
+
+        });
+
+        }
+        if($discount || $stock){
+            $query->where(function($q) use($discount,$stock){
+                if($discount){
+                    $q->where('vip_price','>',0)
+                    ->whereHas('product',function($p){
+                            $p->where('discount_status','active');
+                    });
+                }
+                if($stock){
+                    $q->orWhere('stock','>',0);
+                }
+            });
+        }
+
+        switch($sort){
+            case 'price_desc':
+                $query->orderByFinalPrice('desc');
+            break;
+            case 'price_asc':
+                $query->orderByFinalPrice('asc');
+            break;
+            case 'sales':
+                 $query->orderBySales();
+            break;
+            case 'popular':
+                  $query->orderByPopular();
+            break;
+
+            case 'discount':
+                $query->orderByDiscount();
+            break;
+        }
+
+        $products = $products = $query->paginate(16)->appends($request->except('page'));
+
+        $html = '';
+
+        // foreach($products as $item){
+        //     $html .= view('front.product.partials.item',compact('item') )->render();
+
+        // }
+
+        $html = view('front.product.partials.products', compact('products'))->render();
+
+        $pagination = $products->links('vendor.pagination.front')->render();
+
+        $minPrice = $products->min(function ($item) {
+
+        return $item->vip_price > 0
+            ? $item->vip_price
+            : $item->price;
+
+        });
+
+
+        $maxPrice = $products->max(function ($item) {
+
+            return $item->vip_price > 0
+                ? $item->vip_price
+                : $item->price;
+
+        });
+
+
+        return response()->json([
+            'html'       => $html,
+            'pagination' => $pagination,
+            'count' => $products->total(),
+            'minPrice'=>$minPrice,
+            'maxPrice'=>$maxPrice,
+        ]);
+
+    }
     //link
 
     public function link($link)
