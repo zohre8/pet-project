@@ -1,98 +1,108 @@
+    <div class="col-lg-4">
 
-                    <div class="col-lg-4">
+        <div class="product-box-two bg-white border-ui rounded-3 position-relative h-100 d-flex flex-column">
 
-                        <div class="product-box-two bg-white border-ui rounded-3 position-relative h-100 d-flex flex-column">
+            @if($item->discount_percent > 0)
+                <span class="badge bg-danger position-absolute top-0 start-0 m-3 z-3 font-13 px-2 py-1 rounded-pill shadow-sm">
+                    {{ $item->discount_percent }}%
+                </span>
+            @endif
 
-                            @if($item->discount_percent > 0)
-                                <span class="badge bg-danger position-absolute top-0 start-0 m-3 z-3 font-13 px-2 py-1 rounded-pill shadow-sm">
-                                    {{ $item->discount_percent }}%
-                                </span>
-                            @endif
+            <a href="{{ route('front.product.show',$item->product->slug)}}" class="d-block p-3 pb-0 position-relative text-center">
 
-                            <a href="#" class="d-block p-3 pb-0 position-relative text-center">
+                <div class="product-image-two position-relative">
 
-                                <div class="product-image-two">
+                  <button
+                        type="button"
+                        class="btn favorite-btn position-absolute top-0 end-0 m-2 p-2 rounded-circle bg-white shadow-sm"
+                        data-product-id="{{ $item->product->id }}"
+                        data-variant-id="{{ $item->id }}">
 
-                                    <img
-                                        class="img-fluid one-image rounded-3"
-                                        loading="lazy"
-                                        alt="{{ $item->product->title }}"
-                                        src="{{ $item->product->photo
-                                            ? url($item->product->photo->thumbnail)
-                                            : url('assets/front/image/slider-1.webp') }}">
+                        <i class="bi {{ $item->is_favorite ? 'bi-heart-fill text-danger' : 'bi-heart text-dark' }}"></i>
 
-                                    <img
-                                        class="img-fluid two-image rounded-3"
-                                        loading="lazy"
-                                        alt="{{ $item->product->title }}"
-                                        src="{{ $item->product->photo
-                                            ? url($item->product->photo->thumbnail)
-                                            : url('assets/front/image/slider-1.webp') }}">
+                    </button>
 
-                                </div>
 
-                            </a>
+                    <img
+                        class="img-fluid one-image rounded-3"
+                        loading="lazy"
+                        alt="{{ $item->product->title }}"
+                        src="{{ $item->product->photo
+                            ? url($item->product->photo->thumbnail)
+                            : url('assets/front/image/slider-1.webp') }}">
 
-                            <div class="p-3 d-flex flex-column flex-grow-1 text-start">
+                    <img
+                        class="img-fluid two-image rounded-3"
+                        loading="lazy"
+                        alt="{{ $item->product->title }}"
+                        src="{{ $item->product->photo
+                            ? url($item->product->photo->thumbnail)
+                            : url('assets/front/image/slider-1.webp') }}">
 
-                                <h3 class="font-13 fw-bold text-dark lh-lg mb-2">
+                </div>
 
-                                    {{ $item->product->title }}
+            </a>
 
-                                    @if($item->attributeItem)
-                                        <div class="text-muted font-12 mt-1">
-                                            {{ $item->attributeItem->title }}  ( {{ $item->value }} )
-                                        </div>
+            <div class="p-3 d-flex flex-column flex-grow-1 text-start">
 
-                                        @else
-                                        <div class="text-muted font-12 mt-1">
-                                            {{ $item->value }}
-                                        </div>
-                                    @endif
+                <h3 class="font-13 fw-bold text-dark lh-lg mb-2">
 
-                                </h3>
+                    {{ $item->product->title }}
 
-                                <div class="price-section d-flex flex-column align-items-start mb-3 mt-1 ">
+                    @if($item->attributeItem)
+                        <div class="text-muted font-12 mt-1">
+                            {{ $item->attributeItem->title }}  ( {{ $item->value }} )
+                        </div>
 
-                                    @if($item->vip_price > 0)
+                        @else
+                        <div class="text-muted font-12 mt-1">
+                            {{ $item->value }}
+                        </div>
+                    @endif
 
-                                        <div class="old-price-wrapper mb-1">
-                                            <del>{{ number_format($item->price) }}</del>
-                                        </div>
+                </h3>
 
-                                        <div class="new-price-wrapper text-dark fw-900 font-18">
+                <div class="price-section d-flex flex-column align-items-start mb-3 mt-1 ">
 
-                                            {{ number_format($item->vip_price) }}
+                    @if($item->vip_price > 0)
 
-                                            <span class="font-12 text-muted">
-                                                تومان
-                                            </span>
+                        <div class="old-price-wrapper mb-1">
+                            <del>{{ number_format($item->price) }}</del>
+                        </div>
 
-                                        </div>
+                        <div class="new-price-wrapper text-dark fw-900 font-18">
 
-                                    @else
+                            {{ number_format($item->vip_price) }}
 
-                                        <div class="new-price-wrapper text-dark fw-900 font-18">
-
-                                            {{ number_format($item->price) }}
-
-                                            <span class="font-12 text-muted">
-                                                تومان
-                                            </span>
-
-                                        </div>
-
-                                    @endif
-
-                                </div>
-
-                                <button class="btn w-100 main-color-one-bg text-white">
-                                    <i class="bi bi-cart-plus me-2 fs-5"></i>
-                                     افزودن به سبد خرید
-                                </button>
-
-                            </div>
+                            <span class="font-12 text-muted">
+                                تومان
+                            </span>
 
                         </div>
 
-                    </div>
+                    @else
+
+                        <div class="new-price-wrapper text-dark fw-900 font-18">
+
+                            {{ number_format($item->price) }}
+
+                            <span class="font-12 text-muted">
+                                تومان
+                            </span>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+                <button class="btn w-100 main-color-one-bg text-white">
+                    <i class="bi bi-cart-plus me-2 fs-5"></i>
+                        افزودن به سبد خرید
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>

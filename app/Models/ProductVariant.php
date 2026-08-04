@@ -10,6 +10,7 @@ class ProductVariant extends Model
     use HasFactory;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
+    protected $appends = ['is_favorite'];
 
     public function product()
     {
@@ -56,11 +57,39 @@ class ProductVariant extends Model
         return $this->belongsTo(Attribute::class,'attribute_id');
     }
 
-     public function variant()
+    //  public function variant()
+    // {
+    //     return $this->belongsTo(ProductVariant::class,'product_id');
+    // }
+
+    public function wishlists()
     {
-        return $this->belongsTo(ProductVariant::class,'product_id');
+        return $this->hasMany(Wishlist::class, 'product_variant_id');
     }
 
+
+
+    public function setFavoritesCache($favorites = [])
+    {
+        $this->favoritesCache = $favorites;
+
+        return $this;
+    }
+
+    public function getIsFavoriteAttribute()
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+
+        if (isset($this->favoritesCache)) {
+            return in_array($this->id, $this->favoritesCache);
+        }
+
+        return $this->wishlists()
+            ->where('user_id', auth()->id())
+            ->exists();
+    }
 
     public function attributeItem()
     {

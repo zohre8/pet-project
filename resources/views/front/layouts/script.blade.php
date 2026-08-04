@@ -95,7 +95,7 @@
 
                             data.products.forEach(function(item){
                                 html += `
-                                <a href="{{ route('front.search') }}?q=${item.title}">
+                                <a href="{{ route('front.shop') }}?q=${item.title}">
                                     <div class="p-2 border-bottom">
                                         ${item.title}
                                     </div>
@@ -113,7 +113,7 @@
                             data.brands.forEach(function(item){
 
                                 html += `
-                                <a href="{{ route('front.search') }}?q=${item.title}">
+                                <a href="{{ route('front.shop') }}?q=${item.title}">
                                     <div class="p-2 border-bottom">
                                         ${item.title}
                                     </div>
@@ -132,7 +132,7 @@
 
                            data.categories.forEach(function(item){
                                 html += `
-                                    <a href="{{ route('front.search') }}?q=${item.title}">
+                                    <a href="{{ route('front.shop') }}?q=${item.title}">
                                         <div class="p-2 border-bottom">
                                             ${item.title}
                                         </div>
@@ -168,7 +168,7 @@
             if(e.which == 13){
                 let value = $(this).val().trim();
                 if(value.length >= 2){
-                    window.location.href = "{{ route('front.search') }}?q=" + value;
+                    window.location.href = "{{ route('front.shop') }}?q=" + value;
                 }
             }
         });
@@ -195,33 +195,38 @@ document.addEventListener('DOMContentLoaded', function () {
                 }, 8000);
             }
         });
-        $("#btncollapzion").Collapzion({
-        _child_attribute: [
-          {
-            label: "پشتیبانی تلفنی",
+       $("#btncollapzion").Collapzion({
+            _child_attribute: [
 
-            url: "tel:0930555555555",
+                @if($contact_info && $contact_info->phone)
+                {
+                    label: "پشتیبانی تلفنی",
+                    url: "tel:{{ $contact_info->phone }}",
+                    icon: "bi bi-telephone",
+                },
+                @endif
 
-            icon: "bi bi-telephone",
-          },
 
-          {
-            label: "پشتیبانی تلگرام",
+                @if($contact_info && $contact_info->telegram)
+                {
+                    label: "پشتیبانی تلگرام",
+                    url: "{{ $contact_info->telegram }}",
+                    icon: "bi bi-telegram",
+                },
+                @endif
 
-            url: "https://tlgrm.me",
 
-            icon: "bi bi-telegram",
-          },
+               @if($whatsapp)
+                {
+                    label: "پشتیبانی واتس آپ",
+                    url: "{{ $whatsapp }}",
+                    icon: "bi bi-whatsapp",
+                },
+                @endif
 
-          {
-            label: "پشتیبانی واتس آپ",
 
-            url: "https://wa.me/444444444",
-
-            icon: "bi-whatsapp",
-          },
-        ],
-      });
+            ],
+        });
 
       stories();
 

@@ -41,13 +41,13 @@
                         @foreach($menuCategories as $category)
 
                             <li class="nav-item bg-ul-f7">
-                                <a class="nav-link" href="#"> {{ $category->title }} </a>
+                                <a class="nav-link" href="{{ route('front.shop', ['category' => $category->id]) }}"> {{ $category->title }} </a>
                                 <span class="showSubMenu"><i class="bi bi-chevron-left"></i></span>
                                 @if($category->children->count())
                                     <ul class="navbar-nav h-0 bg-white">
                                         @foreach($category->children as $child)
                                             <li class="nav-item">
-                                                <a class="nav-link" href="#">
+                                                <a class="nav-link" href="{{ route('front.shop', ['category' => $child->id]) }}">
                                                     {{ $child->title }}
                                                 </a>
 
@@ -56,7 +56,7 @@
                                                     <ul class="navbar-nav h-0 bg-white">
                                                          @foreach($child->children as $sub)
                                                             <li class="nav-item">
-                                                                <a class="nav-link" href="#">
+                                                                <a class="nav-link" href="{{ route('front.shop', ['category' => $sub->id]) }}">
                                                                     {{ $sub->title }}
                                                                 </a>
                                                             </li>
@@ -79,7 +79,7 @@
                              @foreach($menuBrands as $type => $brands)
                                 @foreach($brands as $brand)
                                     <li class="nav-item">
-                                        <a href="#">
+                                        <a href="{{ route('front.shop', ['brand' => $brand->id]) }}">
                                             {{ $brand->title }}
                                         </a>
                                     </li>
@@ -179,7 +179,7 @@
                     <ul class="main-menu mega-container shadow-lg rounded-bottom-3 border-0">
                         @foreach($menuCategories as $category)
                             <li class="">
-                                <a href="">
+                                <a href="{{ route('front.shop', ['category' => $category->slug]) }}">
                                      <i class="bi bi-heptagon"></i>
                                       {{ $category->title }}
                                 </a>
@@ -191,7 +191,7 @@
                                         }}') no-repeat bottom left; background-size: 250px">
                                         @foreach($category->children as $child)
                                             <li>
-                                                <a class="title my-flex-baseline" href="#">
+                                                <a class="title my-flex-baseline" href="{{ route('front.shop', ['category' => $child->slug]) }}">
                                                     {{ $child->title }}
                                                  </a>
                                             </li>
@@ -199,7 +199,7 @@
 
                                                 @foreach($child->children as $sub)
                                                     <li>
-                                                        <a href="">
+                                                        <a href="{{ route('front.shop', ['category' => $sub->slug]) }}">
                                                             {{ $sub->title }}
                                                         </a>
                                                     </li>
@@ -233,7 +233,7 @@
 
                                 @foreach($brands as $brand)
                                     <li>
-                                        <a href="#">
+                                        <a href="{{ route('front.shop', ['brand' => $brand->slug]) }}">
                                             {{ $brand->title }}
                                         </a>
                                     </li>
@@ -248,7 +248,7 @@
 
                   <!-- Main Links -->
                   <li class="nav-item"><a class="nav-link font-14 fw-bold text-dark mco-hover px-3" href="{{ route('front.index') }}">صفحه اصلی</a></li>
-                  <li class="nav-item"><a class="nav-link font-14 fw-bold text-dark mco-hover px-3" href="shop.html">فروشگاه</a></li>
+                  <li class="nav-item"><a class="nav-link font-14 fw-bold text-dark mco-hover px-3" href="{{ route('front.shop') }}">فروشگاه</a></li>
                   <li class="nav-item"><a class="nav-link font-14 fw-bold text-dark mco-hover px-3" href="{{ route('front.blog') }}">وبلاگ و مقالات</a></li>
                   <li class="nav-item"><a class="nav-link font-14 fw-bold text-dark mco-hover px-3" href="{{ route('front.about') }}">درباره ما</a></li>
                   <li class="nav-item"><a class="nav-link font-14 fw-bold text-dark mco-hover px-3" href="{{ route('front.contact') }}">تماس با ما</a></li>

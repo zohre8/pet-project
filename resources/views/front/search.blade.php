@@ -79,6 +79,7 @@ let priceTimer;
 let search_Timer;
 let currentPage = 1;
 let currentSort = 'price_desc';
+let currentCategory = "{{ request('category') }}";
 
 document.querySelectorAll(".filter-price").forEach((filterPrice) => {
     let slider = filterPrice.querySelector(".price-slider");
@@ -244,6 +245,7 @@ function loadProducts(search = '', url = "{{ route('front.search.filter') }}"){
             max_price:maxPrice,
             brands:filters.brands,
             categories:filters.categories,
+            category: currentCategory,
             discount:$('.filter-discount:checked').length ? 1 : 0,
             stock:$('.filter-stock:checked').length ? 1 : 0,
             sort: currentSort,
@@ -329,4 +331,6 @@ $(document).ready(function(){
 
 
 </script>
+
+
 @endpush

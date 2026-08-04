@@ -47,7 +47,7 @@
 
                   <!-- Product Action Icons (Only Video and Share Kept) -->
                   <div class="icon-product-box">
-                    <div class="icon-product-box-item hint--right"
+                    <div class="icon-product-box-item hint--right share-product"
                         data-bs-toggle="modal"
                         data-bs-target="#shareModal"
                         data-hint="اشتراک‌گذاری">
@@ -59,6 +59,14 @@
                         data-id="{{ $product->id }}"
                         data-hint="افزودن به مقایسه">
                         <i class="bi bi-arrow-left-right"></i>
+                    </div>
+
+                    <div class="icon-product-box-item hint--right favorite-btn"
+                        data-product-id="{{ $product->id }}"
+                        data-hint="افزودن به علاقه‌مندی">
+
+                        <i class="bi {{ $isFavorite ? 'bi-heart-fill text-danger' : 'bi-heart text-dark' }}"></i>
+
                     </div>
 
                     <div class="icon-product-box-item hint--right"
@@ -830,6 +838,30 @@
 
         });
 
+        $(document).on('click','.share-product',function(){
+
+            if(navigator.share){
+
+                navigator.share({
+                    title: "{{ $product->title }}",
+                    text: "این محصول را ببینید",
+                    url: window.location.href
+                });
+
+            }else{
+
+                navigator.clipboard.writeText(window.location.href);
+
+                Toast.fire({
+                    icon:'success',
+                    title:'لینک محصول کپی شد'
+                });
+
+            }
+
+        });
+
+
         function updatePrice() {
 
         let option = $('#variantSelect option:selected');
@@ -873,6 +905,45 @@
         $('#variantSelect').on('change', updatePrice);
 
         $(document).on('change', '.extra-service', updatePrice);
+
+
+        $(document).on('click','.favorite-btn',function(e){
+
+    e.preventDefault();
+
+    let button = $(this);
+    let icon = button.find('i');
+
+    let productId = button.data('product-id');
+
+
+    $.ajax({
+        url: "{{ route('front.wishlist') }}",
+        type: "POST",
+        data:{
+            _token:"{{ csrf_token() }}",
+            product_id:productId,
+            variant_id:null
+        },
+
+        success:function(response){
+
+            if(response.status === 'added'){
+
+                icon.removeClass('bi-heart text-dark')
+                    .addClass('bi-heart-fill text-danger');
+
+            }else{
+
+                icon.removeClass('bi-heart-fill text-danger')
+                    .addClass('bi-heart text-dark');
+
+            }
+
+        }
+    });
+
+});
     </script>
 
 @endpush

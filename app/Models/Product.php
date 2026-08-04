@@ -212,6 +212,27 @@ class Product extends Model
     //     return $query->where('special_offers', 'active');
     // }
 
+    protected $appends = ['is_favorite'];
+    public function setFavoritesCache($favorites = [])
+    {
+        $this->favoritesCache = $favorites;
+        return $this;
+    }
+    public function getIsFavoriteAttribute()
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+
+        if (isset($this->favoritesCache)) {
+            return in_array($this->id, $this->favoritesCache);
+        }
+
+        return $this->wishlists()
+            ->where('user_id', auth()->id())
+            ->exists();
+    }
+
     public function scopeSpecialActive($query)
     {
         return $query->whereHas('variants', function($q){

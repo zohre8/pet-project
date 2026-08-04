@@ -47,7 +47,7 @@
                       <h2 class="filter-title">محدوده قیمت</h2>
                       <div class="filter-price">
                         <div class="filter-slider">
-                          <div class="price-slider" id="price-slider-mobile" data-min="{{ $minPrice }}" data-max="{{ $maxPrice }}"></div>
+                          <div class="price-slider" id="price-slider-mobile" data-min="{{ $minPrice ?? 0 }}" data-max="{{ $maxPrice ?? 0 }}"></div>
                         </div>
                         <ul class="filter-range mb-4">
                           <li>
@@ -84,7 +84,11 @@
 
                         @foreach($categories as $category)
                           <div class="form-check mb-2">
-                            <input class="form-check-input filter-category" type="checkbox" value="{{ $category->id }}" id="mobile-category{{ $category->id }}"  />
+                            <input  class="form-check-input filter-category"
+                                    type="checkbox"
+                                    value="{{ $category->id }}"
+                                    id="mobile-category{{ $category->id }}"
+                                    {{ in_array($category->id, $selectedCategories ?? []) ? 'checked' : '' }} />
                             <label class="form-check-label font-16"  for="category{{ $category->id }}" >{{ $category->title }} </label>
                         </div>
 
@@ -96,7 +100,11 @@
 
                        @foreach ($brands as $brand )
                         <div class="form-check mb-2">
-                            <input class="form-check-input filter-brand" value="{{$brand->id}}" type="checkbox"  id="mobile-brand{{ $brand->id }}" />
+                            <input  class="form-check-input filter-brand"
+                                    value="{{$brand->id}}"
+                                    type="checkbox"
+                                    id="mobile-brand{{ $brand->id }}"
+                                    {{ in_array($brand->id, $selectedBrands ?? []) ? 'checked' : '' }}/>
                             <label class="form-check-label font-16" for="brand-royal-filter"> {{$brand->title}}</label>
                         </div>
 
@@ -106,12 +114,12 @@
                     <section class="mb-4 border-ui shadow-xl filter-container">
                       <h2 class="filter-title">وضعیت موجودی</h2>
                       <div class="form-check mt-2">
-                        <input class="form-check-input filter-discount" type="checkbox" id="mobile-discount" />
-                        <label class="form-check-label mt-1" for="mobile-discount">محصولات موجود در انبار</label>
+                        <input class="form-check-input filter-stock" type="checkbox" id="mobile-available" />
+                        <label class="form-check-label mt-1" for="mobile-available">محصولات موجود در انبار</label>
                       </div>
                       <div class="form-check mt-2">
-                        <input class="form-check-input filter-stock" type="checkbox" id="mobile-available" />
-                        <label class="form-check-label mt-1" for="mobile-available">فقط تخفیف خورده‌ها</label>
+                        <input class="form-check-input filter-discount" type="checkbox" id="mobile-discount" />
+                        <label class="form-check-label mt-1" for="mobile-discount">فقط تخفیف خورده‌ها</label>
                       </div>
                     </section>
                   </aside>
@@ -149,7 +157,7 @@
                 <h2 class="filter-title">محدوده قیمت</h2>
                 <div class="filter-price">
                   <div class="filter-slider">
-                    <div class="price-slider"  id="price-slider-desktop"  data-min="{{ $minPrice }}" data-max="{{ $maxPrice }}"></div>
+                    <div class="price-slider"  id="price-slider-desktop" data-min="{{ $minPrice ?? 0 }}" data-max="{{ $maxPrice ?? 0 }}"></div>
                   </div>
                   <ul class="filter-range mb-4">
                     <li>
@@ -182,7 +190,6 @@
 
               <section class="mb-4 border-ui shadow-xl filter-container">
                 <h2 class="filter-title">دسته‌بندی</h2>
-
                 @foreach($categories as $category)
 
                     <div class="form-check mb-2">
@@ -191,7 +198,9 @@
                             class="form-check-input filter-category"
                             value="{{ $category->id }}"
                             type="checkbox"
-                            id="category{{ $category->id }}">
+                            id="category{{ $category->id }}"
+                             {{ in_array($category->id, $selectedCategories ?? []) ? 'checked' : '' }}
+                            >
 
                         <label
                             class="form-check-label"
@@ -211,7 +220,11 @@
                 <h2 class="filter-title">برند محصولات</h2>
                 @foreach ($brands as $brand )
                     <div class="form-check mb-2">
-                        <input class="form-check-input filter-brand" value="{{$brand->id}}" type="checkbox"  id="brand{{ $brand->id }}" />
+                        <input  class="form-check-input filter-brand"
+                                value="{{$brand->id}}"
+                                type="checkbox"
+                                id="brand{{ $brand->id }}"
+                                {{ in_array($brand->id, $selectedBrands ?? []) ? 'checked' : '' }}/>
                         <label class="form-check-label font-16" for="brand-royal">{{$brand->title}}</label>
                     </div>
                 @endforeach
