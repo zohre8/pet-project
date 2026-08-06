@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Form;
 use App\Models\ContactForm;
 use App\Http\Controllers\Controller;
 use App\Models\NewsletterSubscriber;
+use App\Services\NewsletterExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -46,6 +47,19 @@ class AllFormController extends Controller
         ]);
         $items=NewsletterSubscriber::orderBYDesc('id')->get();
         return view('admin.form.newsletter', compact('items'), ['title' => $this->controller_title('newsletter')]);
+    }
+
+    public function export(Request $request, NewsletterExportService $service)
+    {
+
+        $url = $service->createExcel($request->ids);
+
+
+        return response()->json([
+            'status'=>true,
+            'url'=>$url
+        ]);
+
     }
 
 }
