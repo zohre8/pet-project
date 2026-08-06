@@ -7,7 +7,7 @@
             </span>
         @endif
 
-        <a href="" class="d-block p-3 pb-0 position-relative text-center">
+        <a href="{{ route('front.product.show',$item->product->slug)}}" class="d-block p-3 pb-0 position-relative text-center">
         <div class="product-image-two">
             <img alt="{{ $item->product->title }}" class="img-fluid one-image rounded-3" loading="lazy"
             src="{{$item->product->photo->thumbnail ? url($item->product->photo->thumbnail) : url('assets/front/image/slider-1.webp') }}" />

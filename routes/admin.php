@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\Blog\BlogCategoryController;
+use App\Http\Controllers\Admin\Favorite\FavoriteController;
 use App\Http\Controllers\Admin\Other\BannerController;
 use App\Http\Controllers\Admin\Other\LandingController;
 use App\Http\Controllers\Admin\Other\MenuLinkController;
@@ -58,6 +59,7 @@ Route::resource('role', RoleController::class);
 //Setting
 Route::get('profile', [ProfileController::class,'show'])->name('profile.show');
 Route::patch('profile/{id}/update', [ProfileController::class,'update'])->name('profile.update');
+Route::get('/admin/get-cities/{province}', [ProfileController::class, 'getCities'])->name('get.cities');
 
 Route::resource('lang-set', LangSetController::class);
 Route::get('lang-set-status/{id}/{type}/{status}', [LangSetController::class,'status'])->name('lang-set.status');
@@ -85,6 +87,8 @@ Route::get('slider-status/{id}/{type}/{status}', [SliderController::class,'statu
 //User
 Route::resource('user', UserController::class);
 Route::get('user-status/{id}/{type}/{status}', [UserController::class,'status'])->name('user.status');
+Route::get('user/fast/{id}/login', [UserController::class,'fast_login'])->name('user.fast.login');
+Route::get('user/fast/login', [UserController::class,'back_login'])->name('user.back.login');
 
 //Form
 Route::get('form/contact/list', [AllFormController::class,'contact'])->name('form.contact.index');
@@ -192,6 +196,9 @@ Route::resource('gallery', GalleryController::class);
 Route::get('gallery-status/{id}/{type}/{status}', [GalleryController::class,'status'])->name('gallery.status');
 Route::post('gallery-sort/{id}', [GalleryController::class,'sort'])->name('gallery.sort');
 Route::get('gallery-delete/{id}', [GalleryController::class,'delete'])->name('gallery.delete');
+
+//favorite
+Route::resource('favorite',FavoriteController::class);
 
 Route::get('media', [MediaController::class, 'index'])->name('media.index');
 Route::post('media/{id}', [MediaController::class, 'edit_alt'])->name('media.edit_alt');

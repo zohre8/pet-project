@@ -2,7 +2,7 @@
     <!-- Start Minimal Product Card Two -->
     <div class="product-box-two bg-white border-ui rounded-3 position-relative h-100 d-flex flex-column">
 
-        <a href="" class="d-block p-3 pb-0 position-relative text-center">
+        <a href="{{ route('front.product.show',$item->slug)}}" class="d-block p-3 pb-0 position-relative text-center">
         <div class="product-image-two">
             <img alt="{{ $item->title }}" class="img-fluid one-image rounded-3" loading="lazy"
             src="{{$item->photo->thumbnail ? url($item->photo->thumbnail) : url('assets/front/image/slider-1.webp') }}" />

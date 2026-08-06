@@ -115,7 +115,7 @@
               <ul class="list-unstyled p-0 m-0 footer-two-links">
                 @foreach ($quick_links as $quick_link)
                     <li>
-                        <a href="#">
+                        <a href="{{ route('front.shop', ['category' => $quick_link->slug]) }}">
                             <i class="bi bi-chevron-left"></i>
                            {{ $quick_link->title }}
                         </a>

@@ -76,11 +76,75 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    {{Form::label('username', 'نام کاربری *')}}
-                                                    {{Form::text('username', null, array('class' => 'form-control d-ltr text-left','required','readonly'))}}
+                                                    {{Form::label('name', 'نام و نام خانوادگی *')}}
+                                                    {{Form::text('name', null, array('class' => 'form-control d-ltr text-right','required'))}}
                                                 </div>
                                             </div>
-                                            <div class="col-md-6"></div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    {{ Form::label('username', 'نام کاربری *') }}
+
+                                                    {{ Form::text('username', null, [
+                                                        'class' => 'form-control d-ltr text-left',
+                                                        'required',
+                                                        empty($item->username) ? '' : 'readonly'
+                                                    ]) }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    {{ Form::label('email', 'پست الکترونیکی  *') }}
+
+                                                    {{ Form::text('email', null, [
+                                                        'class' => 'form-control d-ltr text-left',
+                                                        'required',
+                                                        empty($item->email) ? '' : 'readonly'
+                                                    ]) }}
+                                                </div>
+                                            </div>
+                                             <div class="col-md-6">
+                                                <div class="form-group">
+                                                    {{Form::label('mobile', ' شماره همراه')}}
+                                                    {{Form::text('mobile', null, array('class' => 'form-control d-ltr text-left'))}}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    {{ Form::label('province_id', 'استان *') }}
+
+                                                    <select id="province_id" name="province_id" class="form-control select2-show-search">
+                                                        <option value="">انتخاب کنید</option>
+
+                                                            @foreach($provinces as $province)
+                                                                <option value="{{ $province->id }}"
+                                                                    {{ old('province_id', $item->province_id) == $province->id ? 'selected' : '' }}>
+                                                                    {{ $province->name }}
+                                                                </option>
+                                                            @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    {{ Form::label('city_id', 'شهرستان *') }}
+
+                                                    <select name="city_id" id="city_id" class="form-control select2-show-search">
+                                                        <option value="">انتخاب کنید</option>
+
+                                                        @foreach($cities as $city)
+                                                            <option value="{{ $city->id }}"
+                                                                {{ old('city_id', $item->city_id) == $city->id ? 'selected' : '' }}>
+                                                                {{ $city->name }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+
+
+
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     {{Form::label('password', 'رمز عبور')}}
@@ -119,6 +183,38 @@
             </div>
         </div>
     </div>
-@endsection()
+@endsection
+@push('in_tag_script')
+<script>
+    $('#province_id').on('change', function () {
+
+    let provinceId = $(this).val();
+
+    $('#city_id').html('<option>در حال بارگذاری...</option>');
+
+    if (provinceId == '') {
+        $('#city_id').html('<option value="">ابتدا استان را انتخاب کنید</option>');
+        return;
+    }
+
+    $.ajax({
+        url: "{{ route('admin.get.cities', '') }}/" + provinceId,
+        type: "GET",
+
+        success: function (response) {
+
+            let options = '<option value="">انتخاب شهرستان</option>';
+
+            $.each(response, function (index, city) {
+                options += '<option value="' + city.id + '">' + city.name + '</option>';
+            });
+
+            $('#city_id').html(options);
+        }
+    });
+
+});
+</script>
+@endpush
 
 

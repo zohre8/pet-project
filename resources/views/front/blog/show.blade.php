@@ -340,20 +340,8 @@
           </div>
         </div>
         <!-- blog comment -->
-        {{-- @if(session('success'))
-                <div id="confirmationMessage"
-                    class="mt-3 mb-3 bg-success text-white border border-success p-4 rounded text-center font-semibold">
-                    {{ session('success') }}
-                </div>
-        @endif
 
-        @if(session('error'))
-            <div id="confirmationMessage"
-                class="mt-3 mb-3 bg-danger text-white border border-danger p-4 rounded text-center font-semibold">
-                {{ session('error') }}
-            </div>
-        @endif --}}
-        @include('components.alert')
+        {{-- @include('components.alert') --}}
 
         <div class="blog-comments mt-4">
           <div class="content-box">
@@ -455,19 +443,34 @@
 
     @endsection
 @push('scripts')
+  @if(session()->has('success'))
+        <script>
+            $(function () {
+                Toast.fire({
+                    icon: 'success',
+                    title: "{{ session('success') }}"
+                });
+            });
+        </script>
+    @endif
+
+    @if(session()->has('error'))
+        <script>
+            $(function () {
+                Toast.fire({
+                    icon: 'error',
+                    title: "{{ session('error') }}"
+                });
+            });
+        </script>
+    @endif
 <script>
-
-
     document.querySelectorAll('.reply-btn').forEach(function(btn){
 
         btn.addEventListener('click', function(){
-
-            // همه فرم‌ها بسته شوند
             document.querySelectorAll('.reply-form').forEach(function(form){
                 form.style.display = 'none';
             });
-
-            // فرم مربوط به این کامنت باز شود
             document
                 .getElementById('reply-form-' + this.dataset.id)
                 .style.display = 'block';

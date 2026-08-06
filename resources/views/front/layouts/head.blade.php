@@ -40,5 +40,8 @@
     <link href="{{url('assets/front/plugin/rasta-contact/style.css')}}" rel="stylesheet" />
     <link href="{{url('assets/front/css/style.css')}}" rel="stylesheet" />
     <link href="{{url('assets/front/css/responsive.css')}}" rel="stylesheet" />
+
+    <link rel="stylesheet" href="{{url('assets/front/plugin/nouislider/nouislider.min.css')}}" />
     <link href="{{url('assets/front/css/sweetalert2.min.css')}}" rel="stylesheet" />
+
 @yield ('styles')

@@ -44,10 +44,19 @@ class UserController extends Controller
         $this->middleware('permission:user_status', ['only' => ['status']]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $user_id=User::role(['developer'])->select('id')->get()->toArray();
-        $items=User::WhereNotIN('id',$user_id)->where('id','!=',auth()->id())->orderByDesc('id')->get();
+        $user_id=User::role(['developer','user','admin_content'])->select('id')->get()->toArray();
+        if($request->role == 'user')
+        {
+            $items=User::role(['user'])->where('id','!=',auth()->id())->orderByDesc('id')->get();
+
+        }else{
+            $userIds = User::role('user')->pluck('id');
+
+            $items = User::whereNotIn('id', $userIds)->where('id', '!=', auth()->id())->latest()->get();
+        }
+       // $items=User::WhereNotIN('id',$user_id)->where('id','!=',auth()->id())->orderByDesc('id')->get();
         return view('admin.user.index', compact('items'), ['title' => $this->controller_title('index')]);
     }
     public function show($id)
@@ -70,7 +79,7 @@ class UserController extends Controller
                 'info' => $request->info,
             ]);
             $user->assignRole($request->role_name);
-            
+
             //create User photo
             if ($request->hasFile('photo')) {
                 $photo = new Photo();
@@ -78,7 +87,7 @@ class UserController extends Controller
                 $photo->path = file_store($request->photo, 'assets/admin/uploads/setting/profile' . '/');
                 $user->photo()->save($photo);
             }
-          
+
             return redirect($this->controller_title('url_back'))->with('flash_message', 'اطلاعات با موفقیت افزوده شد');
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->with('err_message', 'برای افزودن به مشکل خوردیم، مجدد تلاش کنید');
@@ -94,7 +103,7 @@ class UserController extends Controller
          }
         $item=User::where('id',$id)->where('id','!=',auth()->id())->firstOrFail();
          $roles=Role::whereNotIN('name',['developer'])->get();
-        
+
         return view('admin.user.edit',compact('url_back','item','roles'), ['title' => $this->controller_title('edit')]);
     }
     public function update(UserRequest $request,$id)
@@ -104,10 +113,10 @@ class UserController extends Controller
          {
              abort(404);
          }
-        
+
         $item=User::where('id',$id)->where('id','!=',auth()->id())->firstOrFail();
         try {
-         
+
             $item->name=$request->name;
             $item->username=$request->username;
             if (!blank($request->password)) {
@@ -115,7 +124,7 @@ class UserController extends Controller
             }
             $item->info=$request->info;
             $item->update();
-            
+
             $item->syncRoles($request->role_name);
 
             //edit User photo
@@ -134,7 +143,7 @@ class UserController extends Controller
                 $photo->path = file_store($request->photo, 'assets/admin/uploads/setting/profile' . '/');
                 $item->photo()->save($photo);
             }
-          
+
             return redirect($this->controller_title('url_back'))->with('flash_message', 'اطلاعات با موفقیت ویرایش شد');
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->with('err_message', 'برای ویرایش به مشکل خوردیم، مجدد تلاش کنید');
@@ -147,7 +156,7 @@ class UserController extends Controller
          {
              abort(404);
          }
-        
+
         $item=User::where('id',$id)->where('id','!=',auth()->id())->firstOrFail();
         try {
             $item->delete();
@@ -164,7 +173,7 @@ class UserController extends Controller
          {
              abort(404);
          }
-        
+
         $item=User::where('id',$id)->where('id','!=',auth()->id())->firstOrFail();
         try {
             $item->$type=$status;
@@ -172,6 +181,43 @@ class UserController extends Controller
             return redirect($this->controller_title('url_back'))->with('flash_message', 'اطلاعات با موفقیت تغییر وضعیت شد');
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->with('err_message', 'برای تغییر وضعیت به مشکل خوردیم، مجدد تلاش کنید');
+        }
+    }
+
+     public function fast_login(Request $request, $id)
+    {
+        try {
+            if(!session()->has('admin_id'))
+            {
+                session(['admin_id'=>auth()->id()]);
+                session(['back_url'=>url()->previous()]);
+
+                auth()->loginUsingId($id);
+
+                return redirect('/admin/profile');
+            }
+            return redirect()->back()->withInput()->with('err_message', 'برای فست لاگین به مشکل خوردیم، مجدد تلاش کنید');
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('err_message', 'برای فست لاگین به مشکل خوردیم، مجدد تلاش کنید');
+        }
+    }
+    public function back_login(Request $request)
+    {
+        try {
+            if(session()->has('admin_id'))
+            {
+                $url=session('back_url');
+                $id=session('admin_id');
+
+                session()->forget('back_url');
+                session()->forget('admin_id');
+
+                auth()->loginUsingId($id);
+                return redirect($url);
+            }
+            return redirect()->back()->withInput()->with('err_message', 'برای برگشت به حساب خودم به مشکل خوردیم، مجدد تلاش کنید');
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('err_message', 'برای برگشت به حساب خودم به مشکل خوردیم، مجدد تلاش کنید');
         }
     }
 

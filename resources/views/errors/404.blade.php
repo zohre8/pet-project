@@ -1,31 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>صفحه خطای 404</title>
-    <link type="text/css" href="{{route('front.index')}}/errors/css/bootstrap-rtl.css" rel="stylesheet" />
-    <link type="text/css" href="{{route('front.index')}}/errors/css/style.css" rel="stylesheet" />
-</head>
-<body>
-<!-- Error Page -->
-<div class="error">
-    <div class="container-floud">
-        <div class="col-12 ground-color text-center">
-            <div class="container-error-404">
-                <div class="clip"><div class="shadow"><span class="digit firstDigit"></span></div></div>
-                <div class="clip"><div class="shadow"><span class="digit secondDigit"></span></div></div>
-                <div class="clip"><div class="shadow"><span class="digit thirdDigit"></span></div></div>
-            </div>
-            <br>
-            <br>
-            <h2 class="h1">صفحه مورد نظر یافت نشد!</h2>
-            <a href=""><button class="btn btn-primary">بازگشت به صفحه نخست</button></a>
+ @extends('front.layouts.front')
+ @section('body')
+
+<section class="content">
+      <div class="container-fluid">
+        <div class="content-box">
+          <div class="text-center">
+            <img src="{{ asset('assets/front/image/404.gif') }}" width="200" class="img-fluid" alt="" />
+            <h2 class="fw-900 h3">صفحه ای که دنبالش بودی رو پیدا نکردیم!</h2>
+            <p class="text-muted my-3">احتمالا لینکی که وارد کردید اشتباه هست!</p>
+            <a href="{{ route('front.index') }}" class="btn main-color-one-outline main-color-one-color">صفحه اصلی</a>
+          </div>
         </div>
-    </div>
-</div>
-<!-- Error Page -->
-<script  src="{{route('front.index')}}/errors/js/scripts_404.js"></script>
-</body><!-- This template has been downloaded from Webrubik.com -->
-</html>
+      </div>
+    </section>
+
+@endsection

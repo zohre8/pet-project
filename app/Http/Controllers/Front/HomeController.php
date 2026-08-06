@@ -20,7 +20,9 @@ use App\Models\ProductComment;
 use App\Models\ProductQuestion;
 use App\Models\ProductVariant;
 use App\Models\ServiceProduct;
+use App\Models\Setting;
 use App\Models\Slider;
+use App\Models\Wishlist;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -37,11 +39,7 @@ class HomeController extends Controller
         $brands = Brand::active()->where('is_featured','yes')->orderByDesc('id')->latest()->take(10)->get();
         $banner1 = Banner::active()->where('type','index_1')->orderByDesc('id')->get();
         $banner2 = Banner::active()->where('type','index_2')->orderByDesc('id')->get();
-        $discounts = ProductVariant::active()->where('vip_price', '>', 0)
-        ->whereHas('product', function ($q) {
-            $q->active()
-            ->where('discount_status', 'active');
-        })
+        $discounts = ProductVariant::active()->hasDiscount()
         ->with(['product.photo','attribute','attributeItem'])
         ->latest()
         ->take(6)
@@ -136,8 +134,8 @@ class HomeController extends Controller
             {
                 $existing=BlogComment::where( 'user_id',Auth::id())->where('blog_id', $id)->whereNull('parent_id') ->first();
                 if ($existing) {
-                    session()->flash('error', 'شما قبلاً در مورد این مقاله نظر داده‌اید.');
-                    return redirect()->back();
+                    return back()->with('error',  'شما قبلاً در مورد این مقاله نظر داده‌اید.');
+
                 }
             }
 
@@ -149,15 +147,7 @@ class HomeController extends Controller
             'email' => $request->email,
         ]);
 
-        Log::info('After create');
-
-        session()->flash('success','نظر شما با موفقیت ثبت شد.');
-
-        Log::info('After flash', session()->all());
-
-        return redirect()->back();
-
-
+         return back()->with('success', 'نظر شما با موفقیت ثبت شد.');
     }
 
 
@@ -257,9 +247,19 @@ class HomeController extends Controller
 
         $stars = $product->ratingStars();
         $compare = session('compare', []);
+        $isFavorite = false;
+
+        if (auth()->check()) {
+
+            $isFavorite = Wishlist::where('user_id', auth()->id())
+                ->where('product_id', $product->id)
+                ->exists();
+
+        }
+
         return view(
             'front.product.show',
-            compact('product', 'similarProducts','comments','stars','questions','compare'),
+            compact('product', 'similarProducts','comments','stars','questions','compare', 'isFavorite'),
             ['title' => 'هاپو لند']
         );
     }
@@ -353,38 +353,7 @@ class HomeController extends Controller
         }
     }
 
-
-
-    public function toggle(Request $request)
-    {
-        $productId = $request->product_id;
-        $compare = session('compare', []);
-        if (in_array($productId, $compare)) {
-            $compare = array_values(array_diff($compare, [$productId]));
-            session()->put('compare', $compare);
-            return response()->json([
-                'status' => 'removed',
-                'message' => 'محصول از لیست مقایسه حذف شد.',
-                'count' => count($compare)
-            ]);
-        }
-
-        if (count($compare) >= 4) {
-            return response()->json([
-                'status' => 'limit',
-                'message' => 'حداکثر ۴ محصول قابل مقایسه است.'
-            ]);
-        }
-
-        $compare[] = $productId;
-        session()->put('compare', $compare);
-        return response()->json([
-            'status' => 'added',
-            'message' => 'محصول به لیست مقایسه اضافه شد.',
-            'count' => count($compare)
-        ]);
-    }
-
+//مقایسه محصول
 
     public function index_compare()
     {
@@ -519,6 +488,352 @@ class HomeController extends Controller
         }
     }
 
+    //shop & search
+    public function shop(Request $request)
+    {
+        $category = $request->input('category');
+        $brand = $request->input('brand');
+        $q = trim($request->input('q'));
+
+        $query = ProductVariant::with([
+        'product.photo',
+        'product.brand',
+        'product.category',
+        'attributeItem',
+        'attribute'
+        ])
+        ->where('status','active');
+
+        if($q){
+            $query->whereHas('product', function($q2) use ($q){
+                $q2->where('title','like',"%{$q}%")
+                ->orWhereHas('brand',function($brand) use ($q){
+                    $brand->where('title','like',"%{$q}%");
+                })
+                ->orWhereHas('category',function($cat) use($q){
+                    $cat->where('title','like',"%{$q}%");
+                });
+            });
+        }
+
+        $selectedCategories = [];
+        if($request->filled('category')){
+            $category = Category::whereSlug($request->category)->first();
+            if($category){
+                $selectedCategories = [$category->getRootParent()->id];
+                $ids = $category->getAllChildrenIds();
+                $query->whereHas('product',function($q) use($ids){
+                    $q->whereIn('category_id',$ids);
+                });
+            }
+        }
+
+        $selectedBrands = [];
+        if ($request->filled('brand')) {
+            $brand = Brand::whereSlug($request->brand)->first();
+            if ($brand) {
+                $selectedBrands = [$brand->id];
+                $query->whereHas('product', function ($q) use ($brand) {
+                    $q->where('brand_id', $brand->id);
+                });
+            }
+        }
+
+        $variantIds = (clone $query)->pluck('id');
+        $products = $query->paginate(16)->withQueryString();
+        $brands = Brand::active()
+            ->where('is_featured', 'yes')
+            ->latest()
+            ->get();
+
+        $categories = Category::active()
+            ->whereNull('parent_id')
+            ->orderBy('sort')
+            ->get();
+
+        $variants = ProductVariant::whereIn('id', $variantIds)
+        ->where('status','active')
+        ->get();
+
+        if($variants->count()){
+            $minPrice = $variants->min(function ($item) {
+                return $item->vip_price > 0
+                    ? $item->vip_price
+                    : $item->price;
+            });
+
+            $maxPrice = $variants->max(function ($item) {
+                return $item->vip_price > 0
+                    ? $item->vip_price
+                    : $item->price;
+            });
+        }else{
+            $minPrice = null;
+            $maxPrice = null;
+        }
+
+        $shop_setting= Setting::first();
+        $searchTitle = 'همه محصولات';
+
+        if ($q) {
+            $searchTitle = $q;
+        }
+        if (!empty($selectedCategories)) {
+            $currentCategory = Category::whereSlug($request->category)->first();
+            if ($currentCategory) {
+                $searchTitle = $currentCategory->title;
+            }
+        }
+        if (!empty($selectedBrands)) {
+            $currentBrand = Brand::whereSlug($request->brand)->first();
+            if ($currentBrand) {
+                $searchTitle = $currentBrand->title;
+            }
+        }
+
+       $favorites = auth()->check()
+            ? Wishlist::where('user_id', auth()->id())
+                ->pluck('product_variant_id')
+                ->toArray()
+            : [];
+
+        $products = $query->paginate(16)->withQueryString();
+
+        $products->getCollection()->transform(function ($variant) use ($favorites) {
+            return $variant->setFavoritesCache($favorites);
+        });
+
+        return view('front.product.shop', compact(
+            'products',
+            'brands',
+            'categories',
+            'minPrice',
+            'maxPrice',
+            'shop_setting',
+            'q',
+            'selectedCategories',
+            'selectedBrands',
+            'searchTitle',
+            'favorites'
+        ), ['title' => 'هاپو لند']);
+
+    }
+
+
+
+    public function suggest(Request $request)
+        {
+            $q = $request->get('q');
+
+
+            if(strlen($q) < 2){
+                return response()->json([]);
+            }
+
+
+            $products = Product::where('title','like',"%$q%")
+                ->limit(5)
+                ->get(['id','title','slug']);
+
+
+            $brands = Brand::where('title','like',"%$q%")
+                ->limit(5)
+                ->get(['id','title','slug']);
+
+
+            $categories = Category::where('title','like',"%$q%")
+                ->limit(5)
+                ->get(['id','title','slug']);
+
+
+            return response()->json([
+                'products'=>$products,
+                'brands'=>$brands,
+                'categories'=>$categories
+            ]);
+    }
+
+    public function filter(Request $request)
+{
+    $q = trim($request->q);
+    $minPrice = $request->filled('min_price') ? (int) $request->min_price : null;
+    $maxPrice = $request->filled('max_price') ? (int) $request->max_price : null;
+    $brands = $request->brands ?? [];
+    $categories = $request->categories ?? [];
+    $discount = (int) $request->discount;
+    $stock = (int) $request->stock;
+    $sort = $request->sort;
+
+    $baseQuery = ProductVariant::with([
+        'product.photo',
+        'product.brand',
+        'product.category',
+        'attributeItem',
+        'attribute'
+    ])->where('status', 'active');
+
+    if ($q) {
+        $baseQuery->whereHas('product', function ($query) use ($q) {
+            $query->where('title', 'like', "%{$q}%")
+                ->orWhereHas('brand', function ($brand) use ($q) {
+                    $brand->where('title', 'like', "%{$q}%");
+                })
+                ->orWhereHas('category', function ($cat) use ($q) {
+                    $cat->where('title', 'like', "%{$q}%");
+                });
+        });
+    }
+
+    if (!empty($brands)) {
+        $baseQuery->whereHas('product', function ($q) use ($brands) {
+            $q->whereIn('brand_id', $brands);
+        });
+    }
+
+    if (!empty($categories)) {
+        $categoryIds = [];
+
+        foreach ($categories as $categoryId) {
+            $category = Category::find($categoryId);
+            if ($category) {
+                $categoryIds = array_merge($categoryIds, $category->getAllChildrenIds());
+            }
+        }
+
+        if (!empty($categoryIds)) {
+            $baseQuery->whereHas('product', function ($q) use ($categoryIds) {
+                $q->whereIn('category_id', $categoryIds);
+            });
+        }
+    }
+
+    if ($discount || $stock) {
+        $baseQuery->where(function ($q) use ($discount, $stock) {
+            if ($discount) {
+                $q->where('vip_price', '>', 0)
+                    ->whereHas('product', function ($p) {
+                        $p->where('discount_status', 'active');
+                    });
+            }
+            if ($stock) {
+                $q->orWhere('stock', '>', 0);
+            }
+        });
+    }
+
+    $priceQuery = clone $baseQuery;
+    $priceQueryForResults = clone $baseQuery;
+
+    if ($minPrice !== null && $maxPrice !== null) {
+        $priceQueryForResults->filterPrice($minPrice, $maxPrice);
+    }
+
+    switch ($sort) {
+        case 'price_desc':
+            $priceQueryForResults->orderByFinalPrice('desc');
+            break;
+        case 'price_asc':
+            $priceQueryForResults->orderByFinalPrice('asc');
+            break;
+        case 'sales':
+            $priceQueryForResults->orderBySales();
+            break;
+        case 'popular':
+            $priceQueryForResults->orderByPopular();
+            break;
+        case 'discount':
+            $priceQueryForResults->orderByDiscount();
+            break;
+    }
+
+    $products = $priceQueryForResults->paginate(16)->appends($request->except('page'));
+    $html = view('front.product.partials.products', compact('products'))->render();
+    $pagination = $products->links('vendor.pagination.front')->render();
+
+    $priceProducts = $priceQuery->get();
+
+    if ($priceProducts->count()) {
+        $minPriceResponse = $priceProducts->min(function ($item) {
+            return $item->vip_price > 0 ? $item->vip_price : $item->price;
+        });
+
+        $maxPriceResponse = $priceProducts->max(function ($item) {
+            return $item->vip_price > 0 ? $item->vip_price : $item->price;
+        });
+    } else {
+        $minPriceResponse = null;
+        $maxPriceResponse = null;
+    }
+
+
+
+    return response()->json([
+        'html' => $html,
+        'pagination' => $pagination,
+        'count' => $products->total(),
+        'minPrice' => $minPriceResponse,
+        'maxPrice' => $maxPriceResponse,
+    ]);
+    }
+
+    //wishlist
+
+     public function wishlist(Request $request)
+    {
+
+        if (!auth()->check()) {
+            return response()->json([
+                'status' => 'unauthorized',
+                'message' => 'ابتدا وارد حساب کاربری شوید'
+            ], 401);
+        }
+
+        $query = Wishlist::where('user_id', auth()->id())
+            ->where('product_id', $request->product_id);
+
+
+        if ($request->variant_id) {
+            $wishlist = $query
+                ->where('product_variant_id', $request->variant_id)
+                ->first();
+
+        } else {
+            $wishlist = $query->first();
+        }
+
+
+        if ($wishlist) {
+
+            if ($request->variant_id) {
+                $wishlist->delete();
+
+            } else {
+                Wishlist::where('user_id', auth()->id())
+                    ->where('product_id', $request->product_id)
+                    ->delete();
+            }
+
+
+            return response()->json([
+                'status'=>'removed',
+                'message'=>'از علاقه‌مندی‌ها حذف شد'
+            ]);
+
+        }
+
+
+        Wishlist::create([
+            'user_id'=>auth()->id(),
+            'product_id'=>$request->product_id,
+            'product_variant_id'=>$request->variant_id
+        ]);
+
+
+        return response()->json([
+            'status'=>'added',
+            'message'=>'به علاقه‌مندی‌ها اضافه شد'
+        ]);
+    }
 
 
     //link

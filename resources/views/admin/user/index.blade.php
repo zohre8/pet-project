@@ -42,7 +42,7 @@
                                 @endcan
                                 @canany(['user_edit','user_delete'])
                                 <th class="border-bottom-0">عملیات</th>
-                                @endcan    
+                                @endcan
                             </tr>
                             </thead>
                             <tbody>
@@ -73,9 +73,17 @@
                                         @endif
                                     </td>
                                     @endcan
-                                    @canany(['user_edit','user_delete'])
+                                    @canany(['user_edit','user_delete','user_fastlogin'])
                                         <td>
                                             <div class="d-flex">
+                                                 @can('user_fastlogin')
+                                                    <a href="{{route('admin.user.fast.login',$item->id)}}"
+                                                       class="action-btns1">
+                                                        <i class="fa fa-sign-in text-dark"
+                                                           data-toggle="tooltip" data-placement="top"
+                                                           title="ورود به پنل کاربر"></i>
+                                                    </a>
+                                                 @endcan
                                                 @can('user_edit')
                                                     <a href="{{route('admin.user.edit',$item->id)}}"
                                                        class="action-btns1">
