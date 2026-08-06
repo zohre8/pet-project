@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('variant_id')->constrained('product_variants')->cascadeOnDelete();
             $table->unsignedInteger('qty')->default(1);
             $table->unsignedBigInteger('price');
-            $table->boolean('saved_for_later')->default(false)->after('extra_services');
+            $table->boolean('saved_for_later')->default(false);
             $table->json('extra_services')->nullable();
             $table->timestamps();
 
