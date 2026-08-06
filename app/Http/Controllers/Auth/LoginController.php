@@ -48,13 +48,12 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
     }
-
     public function login(Request $request)
     {
         $this->validateLogin($request);
 
         if (filter_var($request->username, FILTER_VALIDATE_EMAIL)) {
-        $field = 'email';
+            $field = 'email';
         } elseif (is_numeric($request->username)) {
             $field = 'mobile';
         } else {
@@ -73,6 +72,8 @@ class LoginController extends Controller
             ])->withInput();
         }
 
+        $guestSessionId = session()->getId();
+
         if (!auth()->attempt([
             $field => $request->username,
             'password' => $request->password,
@@ -83,6 +84,8 @@ class LoginController extends Controller
                 'password' => 'رمز عبور اشتباه است.'
             ])->withInput();
         }
+
+        app(\App\Services\Cart\CartService::class)->mergeGuestCartToUser(auth()->id(), $guestSessionId);
 
         return redirect()->intended($this->redirectTo);
     }

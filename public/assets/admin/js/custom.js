@@ -347,7 +347,7 @@ $('.gearbox_select').on('change',function (){
             })
         })
     })
-    
+
     $('.brand-select').on('change',function (){
     var val=$(this).val()
      $('.model-select-input').val('')
@@ -371,7 +371,7 @@ $('.gearbox_select').on('change',function (){
         $('.model_select').removeClass('d-none')
     }
      $('.model-select-input').trigger('change')
-    
+
 })
 
   $('.status-select').on('change',function (){
@@ -390,3 +390,59 @@ $('.slug_input').on('keyup', function (event) {
         $(this).val(value.replace(/[^a-z0-9-]/g, ''));
     }
 });
+
+
+function faToEn(str) {
+    return str.replace(/[۰-۹]/g, function (d) {
+        return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
+    });
+}
+
+if ($('.persian_calendar').length) {
+    $('.persian_calendar').each(function () {
+
+        const $input = $(this);
+
+        const hiddenName = $input.attr('name');
+        const hiddenId = $input.attr('id');
+
+        const $hidden = $('<input>', {
+            type: 'hidden',
+            name: hiddenName,
+            id: 'gregorian_'+hiddenId
+        });
+
+        $input.removeAttr('name');
+        $input.after($hidden);
+
+        if ($input.val()) {
+            $hidden.val($input.val().replace(/\//g, '-'));
+        }
+
+        $input.persianDatepicker({
+            observer: true,
+            autoClose: true,
+            format: 'YYYY/MM/DD',
+            initialValue: !!$input.val(),
+            initialValueType: 'gregorian',
+            persianDigit: false,
+
+            calendar: {
+                persian: {
+                    locale: 'fa'
+                }
+            },
+
+            onSelect: function (unix) {
+                console.log('selected', unix);
+                const gregorian = new persianDate(unix)
+                    .toCalendar('gregorian')
+                    .format('YYYY-MM-DD');
+
+                $hidden.val(faToEn(gregorian));
+                $input.trigger('date-selected');
+            }
+        });
+
+    });
+}

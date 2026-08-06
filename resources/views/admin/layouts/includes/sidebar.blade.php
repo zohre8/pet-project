@@ -20,13 +20,15 @@
         <div class="app-sidebar__user">
             <div class="dropdown user-pro-body text-center">
                 <div class="user-pic">
-                    <img src="{{auth()->user()->photo && is_file(auth()->user()->photo->path)?url(auth()->user()->photo->path): URL::asset('assets/admin/images/admin.jpg')}}"
-                         alt="user-img"
-                         class="avatar-xxl rounded-circle mb-1 object-fit-cover">
+                    <img
+                        src="{{auth()->user()->photo && is_file(auth()->user()->photo->path)?url(auth()->user()->photo->path): URL::asset('assets/admin/images/admin.jpg')}}"
+                        alt="user-img"
+                        class="avatar-xxl rounded-circle mb-1 object-fit-cover">
                 </div>
                 <div class="user-info">
                     <h5 class=" mb-2">{{Auth::user()->name}}</h5>
-                    <span class="text-muted app-sidebar__user-name text-sm">{{Auth::user()->roles->first()->title}}</span>
+                    <span
+                        class="text-muted app-sidebar__user-name text-sm">{{Auth::user()->roles->first()->title}}</span>
                 </div>
             </div>
         </div>
@@ -41,11 +43,11 @@
                 </li>
             @endif
             <li class="slide">
-                    <a class="side-menu__item" href="{{route('front.index')}}">
-                        <i class="fa fa-home sidemenu_icon"></i>
-                        <span class="side-menu__label">صفحه اصلی وبسایت</span>
-                    </a>
-                </li>
+                <a class="side-menu__item" href="{{route('front.index')}}">
+                    <i class="fa fa-home sidemenu_icon"></i>
+                    <span class="side-menu__label">صفحه اصلی وبسایت</span>
+                </a>
+            </li>
             @canany(['permission_cat_list','permission_list','role_list'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
@@ -118,6 +120,7 @@
                         {{-- @can('service_list')
                             <li><a href="{{route('admin.service.index')}}" class="slide-item">خدمات</a></li>
                         @endcan --}}
+
                         @can('landing_list')
                             <li><a href="{{route('admin.land.index')}}" class="slide-item">صفحه فرود</a></li>
                         @endcan
@@ -125,7 +128,7 @@
                             <li><a href="{{route('admin.faq.index')}}" class="slide-item">سوالات متداول</a></li>
                         @endcan
                         @can('banner_list')
-                        <li><a href="{{route('admin.banner.index')}}" class="slide-item">بنر </a></li>
+                            <li><a href="{{route('admin.banner.index')}}" class="slide-item">بنر </a></li>
                         @endcan
                         {{-- @can('menu_link_list')
                         <li><a href="{{route('admin.link.index')}}" class="slide-item">لینک منو </a></li>
@@ -133,7 +136,7 @@
                     </ul>
                 </li>
             @endcan
-              @canany(['product_category_list','product_list','brand_list','product_feature_list','tag_list','coupon_list','service_product_list' ])
+            @canany(['product_category_list','product_list','brand_list','product_feature_list','tag_list','coupon_list','service_product_list' ])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
                         <i class="feather feather-share-2 sidemenu_icon"></i>
@@ -141,87 +144,90 @@
                     </a>
                     <ul class="slide-menu">
                         @can('product_category_list')
-                            <li><a href="{{route('admin.product-category.index')}}" class="slide-item">دسته بندی محصولات</a>
+                            <li><a href="{{route('admin.product-category.index')}}" class="slide-item">دسته بندی
+                                    محصولات</a>
                             </li>
                         @endcan
                         @can('product_list')
                             <li><a href="{{route('admin.product.index')}}" class="slide-item"> لیست محصولات</a></li>
                         @endcan
-                          @can('brand_list')
-                            <li><a href="{{route('admin.product-brand.index')}}" class="slide-item">برند محصولات</a></li>
+                        @can('brand_list')
+                            <li><a href="{{route('admin.product-brand.index')}}" class="slide-item">برند محصولات</a>
+                            </li>
                         @endcan
 
-                          @can('product_feature_list')
+                        @can('product_feature_list')
                             <li><a href="{{route('admin.attribut.index')}}" class="slide-item">ویژگی محصولات</a></li>
                         @endcan
-                          @can('tag_list')
+                        @can('tag_list')
                             <li><a href="{{route('admin.tag.index')}}" class="slide-item">تگ های محصولات</a></li>
                         @endcan
 
-                         @can('coupon_list')
+                        @can('coupon_list')
                             <li><a href="{{route('admin.discount.index')}}" class="slide-item"> لیست تخفیف ها </a></li>
                         @endcan
-                         @can('service_product_list')
-                        <li><a href="{{route('admin.product-service.index')}}" class="slide-item">دسته های سرویس </a></li>
-                         @endcan
+                        @can('service_product_list')
+                            <li><a href="{{route('admin.product-service.index')}}" class="slide-item">دسته های
+                                    سرویس </a></li>
+                        @endcan
 
                     </ul>
                 </li>
             @endcan
 
-           {{-- درست شود بعد --}}
-            @canany(['service_list','faq_list'])
+            {{-- درست شود بعد --}}
+
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
                         <i class="fa fa-shopping-cart sidemenu_icon"></i>
                         <span class="side-menu__label"> سفارشات</span><i class="angle fa fa-angle-left"></i>
                     </a>
                     <ul class="slide-menu">
-
-
-                            <li><a href="{{route('admin.service.index')}}" class="slide-item">همه سفارشات</a></li>
-
-                            <li><a href="{{route('admin.faq.index')}}" class="slide-item">سفارشات پست</a></li>
-
-                        <li><a href="{{route('admin.banner.index')}}" class="slide-item">سفارشات تیپاکس </a></li>
-
-                    </ul>
-                </li>
-            @endcan
-
-                <li class="slide">
-                    <a class="side-menu__item" data-toggle="slide" href="#">
-                        <i class="fa fa-list-alt sidemenu_icon"></i>
-                        <span class="side-menu__label"> لیست سفارشات من</span><i class="angle fa fa-angle-left"></i>
-                    </a>
-                    <ul class="slide-menu">
-
-                            <li><a href="{{route('admin.service.index')}}" class="slide-item"> سفارشات رزرو شده من</a></li>
-
-                            <li><a href="{{route('admin.faq.index')}}" class="slide-item">لیست سفارشات من</a></li>
-
-                        <li><a href="{{route('admin.banner.index')}}" class="slide-item">فاکتورهای ناموفق  </a></li>
-
+                        <li><a href="{{route('admin.order.index')}}" class="slide-item">همه سفارشات</a></li>
+                        @foreach($sidebarShippingMethods as $method)
+                            <li>
+                                <a class="slide-item" href="{{ route('admin.order.index', ['shipping_method_id' => $method->id]) }}">
+                                    {{ $method->title }}
+                                </a>
+                            </li>
+                        @endforeach
                     </ul>
                 </li>
 
-                <li class="slide">
-                    <a class="side-menu__item" data-toggle="slide" href="#">
-                        <i class="fa fa-ticket sidemenu_icon"></i>
-                        <span class="side-menu__label"> کدهای تخفیف من</span><i class="angle fa fa-angle-left"></i>
-                    </a>
-                    <ul class="slide-menu">
 
-                            <li><a href="{{route('admin.service.index')}}" class="slide-item"> فعال</a></li>
+            <li class="slide">
+                <a class="side-menu__item" data-toggle="slide" href="#">
+                    <i class="fa fa-list-alt sidemenu_icon"></i>
+                    <span class="side-menu__label"> لیست سفارشات من</span><i class="angle fa fa-angle-left"></i>
+                </a>
+                <ul class="slide-menu">
 
-                            <li><a href="{{route('admin.faq.index')}}" class="slide-item"> استفاده شده</a></li>
+                    <li><a href="{{route('admin.service.index')}}" class="slide-item"> سفارشات رزرو شده من</a></li>
 
-                        <li><a href="{{route('admin.banner.index')}}" class="slide-item">باطل شده   </a></li>
+                    <li><a href="{{route('admin.faq.index')}}" class="slide-item">لیست سفارشات من</a></li>
 
-                    </ul>
-                </li>
+                    <li><a href="{{route('admin.banner.index')}}" class="slide-item">فاکتورهای ناموفق </a></li>
 
-           {{-- درست شود بعد --}}
+                </ul>
+            </li>
+
+            <li class="slide">
+                <a class="side-menu__item" data-toggle="slide" href="#">
+                    <i class="fa fa-ticket sidemenu_icon"></i>
+                    <span class="side-menu__label"> کدهای تخفیف من</span><i class="angle fa fa-angle-left"></i>
+                </a>
+                <ul class="slide-menu">
+
+                    <li><a href="{{route('admin.service.index')}}" class="slide-item"> فعال</a></li>
+
+                    <li><a href="{{route('admin.faq.index')}}" class="slide-item"> استفاده شده</a></li>
+
+                    <li><a href="{{route('admin.banner.index')}}" class="slide-item">باطل شده </a></li>
+
+                </ul>
+            </li>
+
+            {{-- درست شود بعد --}}
 
             @canany(['blog_list','blog_categor_list'])
                 <li class="slide">
@@ -233,8 +239,9 @@
                         @can('blog_list')
                             <li><a href="{{route('admin.blog.index')}}" class="slide-item">مقالات</a></li>
                         @endcan
-                         @can('blog_categor_list')
-                            <li><a href="{{route('admin.blog-category.index')}}" class="slide-item">دسته بندی مقالات</a></li>
+                        @can('blog_categor_list')
+                            <li><a href="{{route('admin.blog-category.index')}}" class="slide-item">دسته بندی مقالات</a>
+                            </li>
                         @endcan
                     </ul>
                 </li>
@@ -254,13 +261,13 @@
                                     @endif
                                 </a></li>
                         @endcan
-                          <li>
-                                <a href="{{route('admin.form.newsletter.index')}}" class="slide-item">خبرنامه
-                                    @if($newsletter)
-                                        <span class="badge badge-danger mr-2">{{$newsletter}}</span>
-                                    @endif
-                                </a>
-                            </li>
+                        <li>
+                            <a href="{{route('admin.form.newsletter.index')}}" class="slide-item">خبرنامه
+                                @if($newsletter)
+                                    <span class="badge badge-danger mr-2">{{$newsletter}}</span>
+                                @endif
+                            </a>
+                        </li>
                     </ul>
                 </li>
             @endcan
@@ -273,6 +280,12 @@
                     <ul class="slide-menu">
                         @can('media_list')
                             <li><a href="{{route('admin.media.index')}}" class="slide-item">رسانه</a></li>
+                        @endcan
+                        @can('shipping_method_list')
+                            <li><a href="{{route('admin.shipping-method.index')}}" class="slide-item">روش ارسال</a></li>
+                        @endcan
+                        @can('payment_method_list')
+                            <li><a href="{{route('admin.payment-method.index')}}" class="slide-item">روش پرداخت</a></li>
                         @endcan
                         @can('lang_set_list')
                             <li><a href="{{route('admin.lang-set.index')}}" class="slide-item">زبان های سایت</a></li>

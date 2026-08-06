@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Intervention\Image\Laravel\Facades\Image;
 use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 if (!function_exists('captcha')) {
     function captcha()
@@ -465,6 +467,50 @@ if (!function_exists('status')) {
 // }
 //new
 
+/*if (!function_exists('file_store')) {
+
+    function file_store($u_file, $u_path)
+    {
+        $folder = trim($u_path, '/') . '/' . my_jdate(date('Y/m/d'), 'Y-m-d') . '/' . time();
+
+        $folderPath = real_public_path($folder);
+        $thumbFolderPath = real_public_path($folder . '/thumbs');
+
+        if (!is_dir($folderPath)) {
+            mkdir($folderPath, 0777, true);
+        }
+
+        if (!is_dir($thumbFolderPath)) {
+            mkdir($thumbFolderPath, 0777, true);
+        }
+
+        $filename = Str::uuid() . '.webp';
+
+        $mainPath = $folder . '/' . $filename;
+        $thumbPath = $folder . '/thumbs/' . $filename;
+
+        $mainFullPath = real_public_path($mainPath);
+        $thumbFullPath = real_public_path($thumbPath);
+
+        $manager = new ImageManager(new Driver());
+
+        $manager->read($u_file)
+            ->scaleDown(width: 2000)
+            ->encode(new WebpEncoder(quality: 85))
+            ->save($mainFullPath);
+
+        $manager->read($u_file)
+            ->scale(width: 250)
+            ->encode(new WebpEncoder(quality: 90))
+            ->save($thumbFullPath);
+
+        return [
+            'path' => $mainPath,
+            'thumbnail' => $thumbPath,
+        ];
+    }
+}*/
+
 if (!function_exists('file_store')) {
 
     function file_store($u_file, $u_path)
@@ -587,5 +633,20 @@ if (!function_exists('array_pluck2')) {
         $r += Arr::pluck($items, $value, $title);
         return $r;
 
+    }
+}
+
+if (!function_exists('is_admin_panel')) {
+    function is_admin_panel(): bool
+    {
+        return request()->routeIs('admin.*');
+    }
+}
+
+if (!function_exists('panel_route')) {
+    function panel_route(string $name, $params = [])
+    {
+        $prefix = is_admin_panel() ? 'admin.' : 'front.';
+        return route($prefix . $name, $params);
     }
 }

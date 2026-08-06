@@ -12,10 +12,12 @@ use App\Models\Meta;
 use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
 use App\Models\SiteWord;
+use App\Services\Cart\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
-
+use Illuminate\Support\Facades\View;
+use App\Models\ShippingMethod;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -181,7 +183,24 @@ class AppServiceProvider extends ServiceProvider
                 ->with('about_footer', About::where('type', 'footer')->first());
         });
 
+        View::composer('admin.layouts.includes.sidebar', function ($view) {
+            $view->with('sidebarShippingMethods', ShippingMethod::active()->orderBy('sort')->get());
+        });
 
+        View::composer('front.layouts.includes_front.partials.cart-drawer-items', function ($view) {
+            $cartService = app(CartService::class);
+            $items = $cartService->items();
+            $total = $cartService->total();
+            $view->with('items', $items,)
+            ->with('total', $total);
+        });
+
+        View::composer(
+            ['components.header', 'front.layouts.includes_front.cart'],
+            function ($view) {
+                $view->with('cartCount', app(CartService::class)->count());
+            }
+        );
 
     }
 

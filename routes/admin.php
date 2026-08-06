@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\Blog\BlogCategoryController;
 use App\Http\Controllers\Admin\Favorite\FavoriteController;
 use App\Http\Controllers\Admin\Other\BannerController;
@@ -10,6 +12,10 @@ use App\Http\Controllers\Admin\Product\BrandController;
 use App\Http\Controllers\Admin\Product\DiscountController;
 use App\Http\Controllers\Admin\Product\ServiceProductController;
 use App\Http\Controllers\Admin\Product\TagController;
+use App\Http\Controllers\Admin\Setting\PaymentMethodController;
+use App\Http\Controllers\Admin\Setting\ShippingMethodController;
+use App\Http\Controllers\Admin\Setting\ShippingTimeSlotController;
+use App\Http\Controllers\OrderController;
 use App\Models\Brand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -200,3 +206,33 @@ Route::post('media/{id}', [MediaController::class, 'edit_alt'])->name('media.edi
 //410
 Route::resource('redirect', RedirectController::class);
 Route::get('redirect-status/{id}/{status}', [RedirectController::class,'status'])->name('redirect.status');
+
+//order
+Route::get('order', [OrderController::class, 'index'])->name('order.index');
+Route::get('order/{id}', [OrderController::class, 'show'])->name('order.show');
+Route::post('order/{id}/status', [OrderController::class, 'updateStatus'])->name('order.status');
+
+//shipping-method
+Route::resource('shipping-method', ShippingMethodController::class);
+Route::get('shipping-method-status/{id}/{type}/{status}', array(ShippingMethodController::class, 'status'))->name('shipping-method.status');
+Route::prefix('shipping-method/{shippingMethod}/time-slot')->name('shipping-method.time-slot.')->group(function () {
+    Route::get('/', [ShippingTimeSlotController::class, 'index'])->name('index');
+    Route::get('/create', [ShippingTimeSlotController::class, 'create'])->name('create');
+    Route::post('/', [ShippingTimeSlotController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [ShippingTimeSlotController::class, 'edit'])->name('edit');
+    Route::patch('/{id}', [ShippingTimeSlotController::class, 'update'])->name('update');
+    Route::delete('/{id}', [ShippingTimeSlotController::class, 'destroy'])->name('destroy');
+});
+
+//payment-method
+Route::resource('payment-method', PaymentMethodController::class);
+Route::get('payment-method-status/{id}/{type}/{status}', array(PaymentMethodController::class, 'status'))->name('payment-method.status');
+
+//address
+Route::get('address', [AddressController::class, 'index'])->name('address.index');
+Route::get('address/create', [AddressController::class, 'create'])->name('address.create');
+Route::post('address', [AddressController::class, 'store'])->name('address.store');
+Route::get('address/{id}/edit', [AddressController::class, 'edit'])->name('address.edit');
+Route::patch('address/{id}', [AddressController::class, 'update'])->name('address.update');
+Route::delete('address/{id}', [AddressController::class, 'destroy'])->name('address.destroy');
+Route::get('province/{province}/cities', [AddressController::class, 'citiesByProvince'])->name('address.cities');

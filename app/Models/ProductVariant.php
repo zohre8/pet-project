@@ -105,6 +105,32 @@ class ProductVariant extends Model
     {
         return $this->morphOne('App\Models\Lang', 'langs')->where('lang',app()->getLocale())->where('col_name','status')->where('text','active');
     }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class, 'variant_id');
+    }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class, 'variant_id');
+    }
+
+    public function decreaseStock(int $qty)
+    {
+        $this->decrement('stock', $qty);
+    }
+
+    public function increaseStock(int $qty)
+    {
+        $this->increment('stock', $qty);
+    }
+
+    public function hasStock(int $qty)
+    {
+        return $this->stock >= $qty;
+    }
+
     protected static function boot()
     {
         parent::boot();

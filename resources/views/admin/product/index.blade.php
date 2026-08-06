@@ -1,40 +1,42 @@
 @extends('admin.layouts.app',['tbl'=>true])
+@section('styles')
+    <style>
+        .count_badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 11px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            padding: 0;
+            border-radius: 50%;
+        }
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 180px;
+        }
 
+        .category-list div {
+            white-space: nowrap;
+        }
+        .action-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: 220px;
+        }
+
+        .action-list a,
+        .action-list form {
+            flex: 0 0 auto;
+        }
+    </style>
+@endsection
 @section('content')
-<style>
-    .count_badge {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    font-size: 11px;
-    min-width: 18px;
-    height: 18px;
-    line-height: 18px;
-    padding: 0;
-    border-radius: 50%;
-}
-.category-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    max-width: 180px;
-}
 
-.category-list div {
-    white-space: nowrap;
-}
-.action-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    max-width: 220px;
-}
-
-.action-list a,
-.action-list form {
-    flex: 0 0 auto;
-}
-</style>
     <div class="row mt-5">
         <div class="col-xl-12 col-md-12 col-lg-12">
             <div class="card">
@@ -229,6 +231,6 @@
             </div>
         </div>
     </div>
-
-
+@endsection
+@section('in_tag_script')
 @endsection
