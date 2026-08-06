@@ -100,9 +100,12 @@ class AppServiceProvider extends ServiceProvider
                                 ->groupBy('type');
 
             $menuBrandImage = $menuBrands->flatten()->first()?->photo?->thumbnail;
-
+            $headerMessages = array_filter(
+                preg_split('/\r\n|\r|\n/', $sett->header_messages ?? '')
+            );
             $view
                 ->with($seo)
+                ->with('headerMessages', $headerMessages)
                 ->with('logo', $sett->logo && is_file($sett->logo->path) ? url($sett->logo->path) : url('assets/front/img/logo.png'))
                 ->with('contact_info', Contact::first())
                 ->with('menuCategories',$menuCategories)
@@ -117,12 +120,26 @@ class AppServiceProvider extends ServiceProvider
             $customer_services=Landing::active()->where('footer','customer_service')->orderBy('id')->get();
             $quick_links=Category::active()->where('show_in_footer','yes')->orderBy('id')->get();
 
+            $contact=Contact::first();
+            $whatsapp = null;
+
+            if($contact && $contact->whatsapp){
+                $number = ltrim($contact->whatsapp, '0');
+
+                if(!str_starts_with($number, '98')){
+                    $number = '98'.$number;
+                }
+
+                $whatsapp = 'https://wa.me/'.$number;
+            }
+
             $view
                 ->with($seo)
                 ->with('logo', $sett->logo && is_file($sett->logo->path) ? url($sett->logo->path) : url('assets/front/img/logo.png'))
                 ->with('titel',$sett->title)
                 ->with('customer_services', $customer_services)
                 ->with('quick_links', $quick_links)
+                ->with('whatsapp', $whatsapp)
                 ->with('about', About::where('type', 'footer')->first())
                 ->with('contact_footer', Contact::first());
         });
@@ -134,8 +151,27 @@ class AppServiceProvider extends ServiceProvider
             $seo = $this->getSeoData();
             $sett = Setting::first();
 
+            $contact = Contact::first();
+
+            $whatsapp = null;
+
+            if ($contact && $contact->whatsapp) {
+                $number = ltrim($contact->whatsapp, '0');
+
+                if (!str_starts_with($number, '98')) {
+                    $number = '98'.$number;
+                }
+
+                $whatsapp = 'https://wa.me/'.$number;
+            }
+
+              $productUrl = url()->current();
+
             $view
                 ->with($seo)
+                ->with('whatsapp', $whatsapp)
+                ->with('productUrl', $productUrl)
+
                 ->with('logo', $sett->logo && is_file($sett->logo->path) ? url($sett->logo->path) : url('assets/front/img/logo.png'))
                 ->with('urlPage', $this->url)
                 ->with('fav_icon', $sett->icon && is_file($sett->icon->path) ? url($sett->icon->path) : url('assets/front/img/favicon.png'))

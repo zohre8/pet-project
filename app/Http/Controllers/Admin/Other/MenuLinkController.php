@@ -34,10 +34,10 @@ class MenuLinkController extends Controller
     }
     public function __construct()
     {
-        $this->middleware('permission:menu_link_list', ['only' => ['index','show']]);
-        $this->middleware('permission:menu_link_create', ['only' => ['create','store']]);
-        $this->middleware('permission:menu_link_edit', ['only' => ['edit','update']]);
-        $this->middleware('permission:menu_link_delete', ['only' => ['destroy']]);
+        $this->middleware('permission:landing_list', ['only' => ['index','show']]);
+        $this->middleware('permission:landing_create', ['only' => ['create','store']]);
+        $this->middleware('permission:landing_edit', ['only' => ['edit','update']]);
+        $this->middleware('permission:landing_delete', ['only' => ['destroy']]);
 
     }
 

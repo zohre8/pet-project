@@ -31,6 +31,17 @@ class Category extends Model
         return $this->hasMany(Category::class, 'parent_id')->with('children');
     }
 
+    public function getRootParent()
+    {
+        $category = $this;
+
+        while($category->parent_id){
+            $category = $category->parent;
+        }
+
+        return $category;
+    }
+
 
     public static function getTree()
 {

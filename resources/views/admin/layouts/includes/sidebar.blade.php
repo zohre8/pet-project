@@ -32,6 +32,14 @@
         </div>
 
         <ul class="side-menu">
+               @if(session()->has('admin_id'))
+                <li class="slide">
+                    <a class="btn btn-danger w-100" href="{{route('admin.user.back.login')}}">
+                        <i class="fa fa-sign-out sidemenu_icon"></i>
+                        برگشت به پنل خودم
+                    </a>
+                </li>
+            @endif
             <li class="slide">
                     <a class="side-menu__item" href="{{route('front.index')}}">
                         <i class="fa fa-home sidemenu_icon"></i>
@@ -65,7 +73,10 @@
                     </a>
                     <ul class="slide-menu">
                         @can('user_list')
-                            <li><a href="{{route('admin.user.index')}}" class="slide-item"> کاربران</a></li>
+                            {{-- <li><a href="{{route('admin.user.index')}}" class="slide-item"> کاربران</a></li> --}}
+                            <li><a href="{{route('admin.user.index')}}" class="slide-item">دیگر</a></li>
+
+                            <li><a href="{{route('admin.user.index',['role'=>'user'])}}" class="slide-item">مشتریان</a></li>
                         @endcan
                     </ul>
                 </li>
@@ -83,7 +94,21 @@
                     </ul>
                 </li>
             @endcan
-            @canany(['service_list','faq_list','menu_link_list','menu_link_list'])
+            @canany(['favorite_list'])
+
+                <li class="slide">
+                    <a class="side-menu__item" data-toggle="slide" href="#">
+                        <i class="fa fa-heart-o sidemenu_icon"></i>
+                        <span class="side-menu__label">علاقمندی ها</span><i class="angle fa fa-angle-left"></i>
+                    </a>
+                    <ul class="slide-menu">
+                        @can('favorite_list')
+                            <li><a href="{{ route('admin.favorite.index') }}" class="slide-item">علاقمندی های من</a></li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcan
+            @canany(['service_list','faq_list','landing_list'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
                         <i class="fa fa-info sidemenu_icon"></i>
@@ -93,8 +118,8 @@
                         {{-- @can('service_list')
                             <li><a href="{{route('admin.service.index')}}" class="slide-item">خدمات</a></li>
                         @endcan --}}
-                        @can('menu_link_list')
-                        <li><a href="{{route('admin.land.index')}}" class="slide-item">صفحه فرود</a></li>
+                        @can('landing_list')
+                            <li><a href="{{route('admin.land.index')}}" class="slide-item">صفحه فرود</a></li>
                         @endcan
                         @can('faq_list')
                             <li><a href="{{route('admin.faq.index')}}" class="slide-item">سوالات متداول</a></li>

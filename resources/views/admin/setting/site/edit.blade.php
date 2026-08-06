@@ -1,4 +1,4 @@
-@extends('admin.layouts.app',['req'=>true,'date_picker'=>true,'file_upload'=>true])
+@extends('admin.layouts.app',['req'=>true,'date_picker'=>true,'file_upload'=>true,'editor'=>true])
 
 @section('content')
     <div class="row mt-5">
@@ -32,6 +32,21 @@
                                                     {{Form::text($lang->status=='default'?'title':'title_'.$lang->lang, read_lang($item,'title',$lang->lang), array('class' => 'form-control'))}}
                                                 </div>
                                             </div>
+
+                                            <div class="col-md-12">
+                                                {{Form::label($lang->status=='default'?'text':'text_'.$lang->lang, 'راهنمای خرید')}}
+                                                <div class="form-group form-group-post">
+                                                    {{Form::textarea($lang->status=='default'?'text':'text_'.$lang->lang, read_lang($item,'text',$lang->lang), array('class' => 'form-control textarea_'.$lang->align))}}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                {{Form::label($lang->status=='default'?'header_messages':'header_messages_'.$lang->lang, ' پیام‌های هدر سایت')}}
+                                                <div class="form-group form-group-post">
+                                                    {{Form::textarea($lang->status=='default'?'header_messages':'header_messages_'.$lang->lang, read_lang($item,'header_messages',$lang->lang), array('class' => 'form-control'))}}
+                                                </div>
+                                            </div>
+
                                             <div class="col-md-12">
                                                 <div class="form-group">
                                                     {{Form::label($lang->status=='default'?'description':'description_'.$lang->lang, ' توضیحات سئو')}}
@@ -49,7 +64,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        
+
                         <div class="col-md-6">
                             <div class="form-group" id="photos">
                                 {{Form::label('logo', 'تصویر لوگو ')}}

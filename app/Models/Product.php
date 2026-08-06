@@ -70,6 +70,24 @@ class Product extends Model
         return $this->hasOne(ProductVariant::class)->where('status','active')->oldestOfMany();
     }
 
+    public function getPriceRangeAttribute()
+{
+    $prices = $this->variants
+        ->where('status', 'active')
+        ->map(function ($variant) {
+
+            return $variant->vip_price > 0
+                ? $variant->vip_price
+                : $variant->price;
+
+        });
+
+    return [
+        'min' => $prices->min(),
+        'max' => $prices->max(),
+    ];
+}
+
 
     public function productServices()
     {
@@ -193,6 +211,27 @@ class Product extends Model
     // {
     //     return $query->where('special_offers', 'active');
     // }
+
+    protected $appends = ['is_favorite'];
+    public function setFavoritesCache($favorites = [])
+    {
+        $this->favoritesCache = $favorites;
+        return $this;
+    }
+    public function getIsFavoriteAttribute()
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+
+        if (isset($this->favoritesCache)) {
+            return in_array($this->id, $this->favoritesCache);
+        }
+
+        return $this->wishlists()
+            ->where('user_id', auth()->id())
+            ->exists();
+    }
 
     public function scopeSpecialActive($query)
     {

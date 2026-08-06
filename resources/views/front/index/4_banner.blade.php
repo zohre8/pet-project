@@ -8,7 +8,7 @@
             <div class="row">
                 @foreach ($banner2 as $bann )
                     <div class="col-md-6">
-                        <a href="">
+                        <a href="{{$bann->link ?? ''  }}">
                         <div class="banner-image-parent">
                             <div class="banner-image-main">
                             <img alt="{{$bann->title  }}" class="rounded-3 h-auto" src="{{$bann->photo->path ? url($bann->photo->path) : url('assets/front/image/slider-1.webp') }}" />

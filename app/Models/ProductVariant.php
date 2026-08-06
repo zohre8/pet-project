@@ -10,6 +10,7 @@ class ProductVariant extends Model
     use HasFactory;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
+    protected $appends = ['is_favorite'];
 
     public function product()
     {
@@ -39,17 +40,56 @@ class ProductVariant extends Model
         return round((($this->price - $this->vip_price) / $this->price) * 100);
     }
 
+    public function scopeHasDiscount($query)
+    {
+        return $query
+            ->active()
+            ->where('vip_price', '>', 0)
+            ->whereHas('product', function ($q) {
+                $q->active()
+                ->where('discount_status', 'active');
+            });
+    }
+
 
     public function attribute()
     {
         return $this->belongsTo(Attribute::class,'attribute_id');
     }
 
-     public function variant()
+    //  public function variant()
+    // {
+    //     return $this->belongsTo(ProductVariant::class,'product_id');
+    // }
+
+    public function wishlists()
     {
-        return $this->belongsTo(ProductVariant::class,'product_id');
+        return $this->hasMany(Wishlist::class, 'product_variant_id');
     }
 
+
+
+    public function setFavoritesCache($favorites = [])
+    {
+        $this->favoritesCache = $favorites;
+
+        return $this;
+    }
+
+    public function getIsFavoriteAttribute()
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+
+        if (isset($this->favoritesCache)) {
+            return in_array($this->id, $this->favoritesCache);
+        }
+
+        return $this->wishlists()
+            ->where('user_id', auth()->id())
+            ->exists();
+    }
 
     public function attributeItem()
     {
@@ -100,5 +140,69 @@ class ProductVariant extends Model
             }
 
         });
+    }
+
+    public function scopeFilterPrice($query, $minPrice = null, $maxPrice = null)
+    {
+        if ($minPrice) {
+            $query->whereRaw("
+                (CASE
+                    WHEN vip_price > 0 THEN vip_price
+                    ELSE price
+                END) >= ?
+            ", [$minPrice]);
+        }
+
+        if ($maxPrice) {
+            $query->whereRaw("
+                (CASE
+                    WHEN vip_price > 0 THEN vip_price
+                    ELSE price
+                END) <= ?
+            ", [$maxPrice]);
+        }
+        return $query;
+    }
+
+    public function scopeOrderByFinalPrice($query, $direction = 'asc')
+    {
+        return $query->orderByRaw("
+            CASE
+                WHEN vip_price > 0 THEN vip_price
+                ELSE price
+            END {$direction}
+        ");
+    }
+
+
+
+    public function scopeOrderByPopular($query)
+    {
+        return $query->orderBy(
+            Product::select('seen')
+                ->whereColumn('products.id', 'product_variants.product_id'),
+            'desc'
+        );
+    }
+
+    public function scopeOrderBySales($query)
+    {
+        return $query->orderBy(
+            Product::select('sales_count')
+                ->whereColumn('products.id', 'product_variants.product_id'),
+            'desc'
+        );
+    }
+
+    public function scopeOrderByDiscount($query)
+    {
+        return $query
+            ->where('vip_price', '>', 0)
+            ->whereHas('product', function ($q) {
+                $q->where('discount_status', 'active');
+            })
+            ->orderByRaw("
+                ((price - vip_price) / price) DESC
+            ");
     }
 }

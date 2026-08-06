@@ -31,6 +31,7 @@ Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
 
 //product
 Route::get('/compare', [HomeController::class, 'index_compare'])->name('compare.index');
+Route::post('/wishlist', [HomeController::class, 'wishlist'])->name('wishlist');
 Route::get('/product/show/{slug}', [HomeController::class, 'product_show'])->name('product.show');
 Route::post('/products/comment/{id}', [HomeController::class, 'comment_product'])->name('product.comment');
 Route::get('/product/{id}/comments', [HomeController::class, 'sort_comments'])->name('product.comment.sort');
@@ -38,6 +39,12 @@ Route::post('/products/{id}/question', [HomeController::class, 'question_product
 Route::post('/compare/add', [HomeController::class, 'add_compare'])->name('compare.add');
 Route::get('/compare/toggle/{id}', [HomeController::class, 'remove_compare'])->name('compare.remove');
 Route::post('/compare/search',[HomeController::class,'search_compare'])->name('compare.search');
+
+
+//search / shop
+Route::get('/shop', [HomeController::class, 'shop'])->name('shop');
+Route::get('/search/suggest', [HomeController::class, 'suggest'])->name('search.suggest');
+Route::get('/search/filter', [HomeController::class,'filter'])->name('search.filter');
 
 //login / register
 
