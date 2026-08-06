@@ -134,8 +134,8 @@ class HomeController extends Controller
             {
                 $existing=BlogComment::where( 'user_id',Auth::id())->where('blog_id', $id)->whereNull('parent_id') ->first();
                 if ($existing) {
-                    session()->flash('error', 'شما قبلاً در مورد این مقاله نظر داده‌اید.');
-                    return redirect()->back();
+                    return back()->with('error',  'شما قبلاً در مورد این مقاله نظر داده‌اید.');
+
                 }
             }
 
@@ -147,15 +147,7 @@ class HomeController extends Controller
             'email' => $request->email,
         ]);
 
-        Log::info('After create');
-
-        session()->flash('success','نظر شما با موفقیت ثبت شد.');
-
-        Log::info('After flash', session()->all());
-
-        return redirect()->back();
-
-
+         return back()->with('success', 'نظر شما با موفقیت ثبت شد.');
     }
 
 
@@ -626,6 +618,9 @@ class HomeController extends Controller
         ), ['title' => 'هاپو لند']);
 
     }
+
+
+
     public function suggest(Request $request)
         {
             $q = $request->get('q');
@@ -770,6 +765,8 @@ class HomeController extends Controller
         $maxPriceResponse = null;
     }
 
+
+
     return response()->json([
         'html' => $html,
         'pagination' => $pagination,
@@ -783,6 +780,14 @@ class HomeController extends Controller
 
      public function wishlist(Request $request)
     {
+
+        if (!auth()->check()) {
+            return response()->json([
+                'status' => 'unauthorized',
+                'message' => 'ابتدا وارد حساب کاربری شوید'
+            ], 401);
+        }
+
         $query = Wishlist::where('user_id', auth()->id())
             ->where('product_id', $request->product_id);
 

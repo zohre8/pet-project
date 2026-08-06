@@ -41,6 +41,13 @@
                                             </div>
 
                                             <div class="col-md-12">
+                                                {{Form::label($lang->status=='default'?'header_messages':'header_messages_'.$lang->lang, ' پیام‌های هدر سایت')}}
+                                                <div class="form-group form-group-post">
+                                                    {{Form::textarea($lang->status=='default'?'header_messages':'header_messages_'.$lang->lang, read_lang($item,'header_messages',$lang->lang), array('class' => 'form-control'))}}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-12">
                                                 <div class="form-group">
                                                     {{Form::label($lang->status=='default'?'description':'description_'.$lang->lang, ' توضیحات سئو')}}
                                                     {{Form::text($lang->status=='default'?'description':'description_'.$lang->lang, read_lang($item,'description',$lang->lang), array('class' => 'form-control'))}}

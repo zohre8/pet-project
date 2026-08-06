@@ -1,5 +1,39 @@
 @extends('front.layouts.front')
 @section('body')
+<style>
+
+.share-box{
+    position:absolute;
+    left: 55px;
+    top: 15%;
+    z-index:9999;
+    background:#fff;
+    padding:10px;
+    border-radius:10px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.share-box a{
+    display:inline-flex;
+    width:40px;
+    height:40px;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    font-size:20px;
+    transition:.3s;
+}
+
+.share-box a:hover{
+    background:#f1f1f1;
+}
+.share-box:not(.d-none){
+    display:flex !important;
+}
+</style>
 
       <section class="content">
       <!-- Start Breadcrumb -->
@@ -47,12 +81,76 @@
 
                   <!-- Product Action Icons (Only Video and Share Kept) -->
                   <div class="icon-product-box">
+
                     <div class="icon-product-box-item hint--right share-product"
+                            data-hint="اشتراک‌گذاری">
+                            <i class="bi bi-share-fill"></i>
+                        </div>
+                    {{-- <div class="icon-product-box-item hint--right share-product"
                         data-bs-toggle="modal"
                         data-bs-target="#shareModal"
                         data-hint="اشتراک‌گذاری">
                         <i class="bi bi-share-fill"></i>
+                    </div> --}}
+
+                    <div class="share-box d-none">
+
+                        <a target="_blank"
+                        href="https://wa.me/?text={{ urlencode($product->title.' '.url()->current()) }}">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+
+                        <a target="_blank"
+                        href="https://telegram.me/share/url?url={{ urlencode(url()->current()) }}&text={{ urlencode($product->title) }}">
+                            <i class="bi bi-telegram"></i>
+                        </a>
+
+                        <a target="_blank"
+                        href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a target="_blank"
+                        href="https://twitter.com/share?text={{ urlencode($product->title) }}&url={{ urlencode(url()->current()) }}">
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+
                     </div>
+                    {{-- <div class="hover_share">
+    <a class="icon-product-box-item hint--right" href="javascript:void(0);">
+        <i class="bi bi-share-fill"></i>
+    </a>
+
+    <div class="box_1">
+        <div class="arrow_box">
+
+            @php
+                $productUrl = url()->current();
+            @endphp
+
+            <a target="_blank" rel="noreferrer"
+               href="https://wa.me/?text={{ urlencode($product->title.' '.$productUrl) }}">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+
+            <a target="_blank" rel="noreferrer"
+               href="https://telegram.me/share/url?url={{ urlencode($productUrl) }}&text={{ urlencode($product->title) }}">
+                <i class="fab fa-telegram-plane"></i>
+            </a>
+
+            <a target="_blank" rel="noreferrer"
+               href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($productUrl) }}">
+                <i class="fab fa-facebook-f"></i>
+            </a>
+
+            <a target="_blank" rel="noreferrer"
+               href="https://twitter.com/share?text={{ urlencode($product->title) }}&url={{ urlencode($productUrl) }}">
+                <i class="fab fa-twitter"></i>
+            </a>
+
+        </div>
+    </div>
+</div> --}}
 
                     <div class="icon-product-box-item hint--right"
                         id="compareProduct"
@@ -538,6 +636,7 @@
                             <div class="col-md-4 bf1">
                             <h4 class="title-font title-line-bottom">نظرات صاحبان پت</h4>
                             </div>
+                             @if (count($comments) > 0)
                             <div class="col-md-8 bf2">
                                 <ul class="list-inline text-end mb-0">
                                     <li class="list-inline-item title-font">مرتب‌سازی:</li>
@@ -558,10 +657,11 @@
                                     </li>
                                 </ul>
                             </div>
+                             @endif
                         </div>
                         </div>
+                            @if (count($comments) > 0)
 
-                        @if (count($comments) > 0)
                             <div id="comments-box">
                                 @include('front.product.partials.comments')
                             </div>
@@ -838,28 +938,46 @@
 
         });
 
-        $(document).on('click','.share-product',function(){
+        $(document).on('click','.share-product',function(e){
+            e.stopPropagation();
+            $('.share-box').toggleClass('d-none');
+        });
 
-            if(navigator.share){
+        $(document).on('click',function(){
 
-                navigator.share({
-                    title: "{{ $product->title }}",
-                    text: "این محصول را ببینید",
-                    url: window.location.href
-                });
-
-            }else{
-
-                navigator.clipboard.writeText(window.location.href);
-
-                Toast.fire({
-                    icon:'success',
-                    title:'لینک محصول کپی شد'
-                });
-
-            }
+            $('.share-box').addClass('d-none');
 
         });
+
+
+        $('.share-box').on('click',function(e){
+
+            e.stopPropagation();
+
+        });
+
+        // $(document).on('click','.share-product',function(){
+        //      $('.share-box').toggleClass('d-none');
+        //     // if(navigator.share){
+
+        //     //     navigator.share({
+        //     //         title: "{{ $product->title }}",
+        //     //         text: "این محصول را ببینید",
+        //     //         url: window.location.href
+        //     //     });
+
+        //     // }else{
+
+        //     //     navigator.clipboard.writeText(window.location.href);
+
+        //     //     Toast.fire({
+        //     //         icon:'success',
+        //     //         title:'لینک محصول کپی شد'
+        //     //     });
+
+        //     // }
+
+        // });
 
 
         function updatePrice() {
@@ -938,6 +1056,17 @@
                 icon.removeClass('bi-heart-fill text-danger')
                     .addClass('bi-heart text-dark');
 
+            }
+
+        },
+
+        error:function(xhr){
+
+            if(xhr.status === 401){
+                  Toast.fire({
+                    icon: 'warning',
+                    title: 'ابتدا وارد حساب کاربری شوید'
+                });
             }
 
         }

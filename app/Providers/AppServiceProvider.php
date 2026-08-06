@@ -100,9 +100,12 @@ class AppServiceProvider extends ServiceProvider
                                 ->groupBy('type');
 
             $menuBrandImage = $menuBrands->flatten()->first()?->photo?->thumbnail;
-
+            $headerMessages = array_filter(
+                preg_split('/\r\n|\r|\n/', $sett->header_messages ?? '')
+            );
             $view
                 ->with($seo)
+                ->with('headerMessages', $headerMessages)
                 ->with('logo', $sett->logo && is_file($sett->logo->path) ? url($sett->logo->path) : url('assets/front/img/logo.png'))
                 ->with('contact_info', Contact::first())
                 ->with('menuCategories',$menuCategories)
@@ -162,9 +165,13 @@ class AppServiceProvider extends ServiceProvider
                 $whatsapp = 'https://wa.me/'.$number;
             }
 
+              $productUrl = url()->current();
+
             $view
                 ->with($seo)
-                 ->with('whatsapp', $whatsapp)
+                ->with('whatsapp', $whatsapp)
+                ->with('productUrl', $productUrl)
+
                 ->with('logo', $sett->logo && is_file($sett->logo->path) ? url($sett->logo->path) : url('assets/front/img/logo.png'))
                 ->with('urlPage', $this->url)
                 ->with('fav_icon', $sett->icon && is_file($sett->icon->path) ? url($sett->icon->path) : url('assets/front/img/favicon.png'))

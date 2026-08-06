@@ -4,7 +4,12 @@
         <div class="container-fluid">
           <div class="d-flex justify-content-center text-center align-items-center">
             <!-- Typewriter Element -->
-            <span class="text-white font-13" id="typewriter-text" data-words='["هاپو لند، جامع‌ترین پت‌شاپ ایران 🐾", "ارسال رایگان سفارش‌های بالای یک میلیون تومان 🚚", "تضمین اصالت و سلامت تمامی کالاها ✅"]'>هاپو لند، جامع‌ترین پت‌شاپ ایران</span>
+            <span
+                class="text-white font-13"
+                id="typewriter-text"
+                data-words='@json($headerMessages)'>
+                {{ $headerMessages[0] ?? '' }}
+            </span>
             <span class="typing-cursor text-warning ms-1">|</span>
           </div>
         </div>

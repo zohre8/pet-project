@@ -332,7 +332,6 @@
             }
 
 
-
             let filters = getFilters();
 
             $.ajax({
@@ -357,41 +356,54 @@
             isUpdatingSlider = true;
 
 
-            let minVal = Number(minPrice);
-            let maxVal = Number(maxPrice);
+            let rangeMin = Number(response.minPrice ?? defaultMinPrice);
+            let rangeMax = Number(response.maxPrice ?? defaultMaxPrice);
 
-            if(!minVal && !maxVal){
-                minVal = defaultMinPrice;
-                maxVal = defaultMaxPrice;
+            let selectedMin = Number(minPrice);
+            let selectedMax = Number(maxPrice);
+
+            if (!selectedMin) selectedMin = rangeMin;
+            if (!selectedMax) selectedMax = rangeMax;
+
+            selectedMin = Math.max(selectedMin, rangeMin);
+            selectedMax = Math.min(selectedMax, rangeMax);
+
+            if (selectedMin > selectedMax) {
+                selectedMin = rangeMin;
+                selectedMax = rangeMax;
             }
 
             let desktop = document.getElementById('price-slider-desktop');
             let mobile = document.getElementById('price-slider-mobile');
 
             if (desktop && desktop.noUiSlider) {
+
                 desktop.noUiSlider.updateOptions({
                     range: {
-                        min: minVal,
-                        max: maxVal
+                        min: rangeMin,
+                        max: rangeMax
                     }
                 });
-                desktop.noUiSlider.set([minVal, maxVal]);
+
+                desktop.noUiSlider.set([selectedMin, selectedMax]);
             }
 
             if (mobile && mobile.noUiSlider) {
+
                 mobile.noUiSlider.updateOptions({
                     range: {
-                        min: minVal,
-                        max: maxVal
+                        min: rangeMin,
+                        max: rangeMax
                     }
                 });
-                mobile.noUiSlider.set([minVal, maxVal]);
+
+                mobile.noUiSlider.set([selectedMin, selectedMax]);
             }
 
-            $('#min-price-desktop').val(new Intl.NumberFormat('fa-IR').format(minVal));
-            $('#max-price-desktop').val(new Intl.NumberFormat('fa-IR').format(maxVal));
-            $('#min-price-mobile').val(new Intl.NumberFormat('fa-IR').format(minVal));
-            $('#max-price-mobile').val(new Intl.NumberFormat('fa-IR').format(maxVal));
+            $('#min-price-desktop').val(new Intl.NumberFormat('fa-IR').format(selectedMin));
+            $('#max-price-desktop').val(new Intl.NumberFormat('fa-IR').format(selectedMax));
+            $('#min-price-mobile').val(new Intl.NumberFormat('fa-IR').format(selectedMin));
+            $('#max-price-mobile').val(new Intl.NumberFormat('fa-IR').format(selectedMax));
 
             updateActiveFilters();
 
@@ -430,7 +442,6 @@
                 categories.push($(this).val());
             });
 
-        console.log('brands:', brands);
             return {
                 brands:[...new Set(brands)],
                 categories:[...new Set(categories)]
@@ -740,11 +751,15 @@
         error:function(xhr){
 
             if(xhr.status === 401){
-                alert('ابتدا وارد حساب کاربری شوید');
+                  Toast.fire({
+                    icon: 'warning',
+                    title: 'ابتدا وارد حساب کاربری شوید'
+                });
             }
 
         }
     });
+
 
 });
 </script>

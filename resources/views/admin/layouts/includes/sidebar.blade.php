@@ -32,6 +32,14 @@
         </div>
 
         <ul class="side-menu">
+               @if(session()->has('admin_id'))
+                <li class="slide">
+                    <a class="btn btn-danger w-100" href="{{route('admin.user.back.login')}}">
+                        <i class="fa fa-sign-out sidemenu_icon"></i>
+                        برگشت به پنل خودم
+                    </a>
+                </li>
+            @endif
             <li class="slide">
                     <a class="side-menu__item" href="{{route('front.index')}}">
                         <i class="fa fa-home sidemenu_icon"></i>
@@ -65,7 +73,10 @@
                     </a>
                     <ul class="slide-menu">
                         @can('user_list')
-                            <li><a href="{{route('admin.user.index')}}" class="slide-item"> کاربران</a></li>
+                            {{-- <li><a href="{{route('admin.user.index')}}" class="slide-item"> کاربران</a></li> --}}
+                            <li><a href="{{route('admin.user.index')}}" class="slide-item">دیگر</a></li>
+
+                            <li><a href="{{route('admin.user.index',['role'=>'user'])}}" class="slide-item">مشتریان</a></li>
                         @endcan
                     </ul>
                 </li>
@@ -79,6 +90,20 @@
                     <ul class="slide-menu">
                         @can('gallery_list')
                             <li><a href="{{route('admin.gallery.index')}}" class="slide-item">تصاویر/ویدئو</a></li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcan
+            @canany(['favorite_list'])
+
+                <li class="slide">
+                    <a class="side-menu__item" data-toggle="slide" href="#">
+                        <i class="fa fa-heart-o sidemenu_icon"></i>
+                        <span class="side-menu__label">علاقمندی ها</span><i class="angle fa fa-angle-left"></i>
+                    </a>
+                    <ul class="slide-menu">
+                        @can('favorite_list')
+                            <li><a href="{{ route('admin.favorite.index') }}" class="slide-item">علاقمندی های من</a></li>
                         @endcan
                     </ul>
                 </li>
