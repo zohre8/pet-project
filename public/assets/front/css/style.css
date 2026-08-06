@@ -200,8 +200,41 @@
   width: 100px;
 }
 
-/*========================== end story style ==========================*/
 
+
+/*========================== end story style ==========================*/
+/*========================== start share-box style ==========================*/
+.share-box{
+    position:absolute;
+    left: 55px;
+    top: 15%;
+    z-index:9999;
+    background:#fff;
+    padding:10px;
+    border-radius:10px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.share-box a{
+    display:inline-flex;
+    width:40px;
+    height:40px;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    font-size:20px;
+    transition:.3s;
+}
+
+.share-box a:hover{
+    background:#f1f1f1;
+}
+.share-box:not(.d-none){
+    display:flex !important;
+}
 /*========================== start section main-slider ==========================*/
 
 .hero-banners {

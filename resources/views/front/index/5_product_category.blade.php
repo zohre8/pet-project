@@ -14,7 +14,7 @@
                     </div>
                     <div class="row gy-3 mt-4">
                     <div class="col-md-3">
-                        <a href="" class="banner-image-parent">
+                        <a href="{{ route('front.shop', ['category' => $category->slug]) }}" class="banner-image-parent">
                         <div class="banner-image-main">
                             <img alt="{{ $category->title }}" class="rounded-3" src="{{$category->photo->thumbnail ? url($category->photo->thumbnail) : url('assets/front/image/product/product_cover_1.webp') }}" />
                         </div>

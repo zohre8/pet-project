@@ -243,7 +243,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         $(document).on('click', '.btn-add-to-cart', function () {
 
-            let variantId = $('#variantSelect').val();
+            // let variantId = $('#variantSelect').val();
+            let variantId = $(this).data('variant') || $('#variantSelect').val();
             let qty = $('input[name="count"]').val() || 1;
 
             let extraServices = [];
@@ -280,6 +281,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         });
+
+
 
         $(document).on('click', '.cart-drawer-delete', function () {
 

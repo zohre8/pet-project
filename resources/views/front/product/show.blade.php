@@ -1,40 +1,5 @@
 @extends('front.layouts.front')
 @section('body')
-<style>
-
-.share-box{
-    position:absolute;
-    left: 55px;
-    top: 15%;
-    z-index:9999;
-    background:#fff;
-    padding:10px;
-    border-radius:10px;
-    box-shadow:0 5px 20px rgba(0,0,0,.15);
-    display:flex;
-    gap:8px;
-    align-items:center;
-}
-
-.share-box a{
-    display:inline-flex;
-    width:40px;
-    height:40px;
-    align-items:center;
-    justify-content:center;
-    border-radius:50%;
-    font-size:20px;
-    transition:.3s;
-}
-
-.share-box a:hover{
-    background:#f1f1f1;
-}
-.share-box:not(.d-none){
-    display:flex !important;
-}
-</style>
-
       <section class="content">
       <!-- Start Breadcrumb -->
         @include('front.include.breadcrumb')
@@ -86,13 +51,6 @@
                             data-hint="اشتراک‌گذاری">
                             <i class="bi bi-share-fill"></i>
                         </div>
-                    {{-- <div class="icon-product-box-item hint--right share-product"
-                        data-bs-toggle="modal"
-                        data-bs-target="#shareModal"
-                        data-hint="اشتراک‌گذاری">
-                        <i class="bi bi-share-fill"></i>
-                    </div> --}}
-
                     <div class="share-box d-none">
 
                         <a target="_blank"
@@ -116,41 +74,6 @@
                         </a>
 
                     </div>
-                    {{-- <div class="hover_share">
-    <a class="icon-product-box-item hint--right" href="javascript:void(0);">
-        <i class="bi bi-share-fill"></i>
-    </a>
-
-    <div class="box_1">
-        <div class="arrow_box">
-
-            @php
-                $productUrl = url()->current();
-            @endphp
-
-            <a target="_blank" rel="noreferrer"
-               href="https://wa.me/?text={{ urlencode($product->title.' '.$productUrl) }}">
-                <i class="fab fa-whatsapp"></i>
-            </a>
-
-            <a target="_blank" rel="noreferrer"
-               href="https://telegram.me/share/url?url={{ urlencode($productUrl) }}&text={{ urlencode($product->title) }}">
-                <i class="fab fa-telegram-plane"></i>
-            </a>
-
-            <a target="_blank" rel="noreferrer"
-               href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($productUrl) }}">
-                <i class="fab fa-facebook-f"></i>
-            </a>
-
-            <a target="_blank" rel="noreferrer"
-               href="https://twitter.com/share?text={{ urlencode($product->title) }}&url={{ urlencode($productUrl) }}">
-                <i class="fab fa-twitter"></i>
-            </a>
-
-        </div>
-    </div>
-</div> --}}
 
                     <div class="icon-product-box-item hint--right"
                         id="compareProduct"

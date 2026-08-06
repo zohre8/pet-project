@@ -59,10 +59,10 @@
 
         </div>
 
-        <button class="btn w-100 main-color-one-bg text-white py-2 font-14 rounded-3 d-flex align-items-center justify-content-center btn-add-cart-two">
-            <i class="bi bi-cart-plus me-2 fs-5"></i>
-            افزودن به سبد خرید
-        </button>
+        <a href="{{ route('front.product.show',$item->product->slug)}}" class="btn w-100 main-color-one-bg text-white py-2 font-14 rounded-3 d-flex align-items-center justify-content-center btn-add-cart-two">
+           <i class="bi bi-eye  me-2 fs-5"></i>
+            نمایش محصول
+        </a>
         </div>
     </div>
     <!-- End Minimal Product Card Two -->

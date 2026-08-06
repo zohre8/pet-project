@@ -19,7 +19,7 @@
 
                     @foreach($categories as $cat)
                         <div class="swiper-slide">
-                            <a href="">
+                            <a href="{{ route('front.shop', ['category' => $cat->slug]) }}">
                             <div class="cat-item demo-2 border-0 bg-transparent shadow-none d-flex flex-column align-items-center">
                                 <div class="cat-item-image">
                                 <img alt="" src="{{ $cat->icon?->thumbnail ? url($cat->icon->thumbnail) : asset('assets/front/image/category.webp') }}" />

@@ -59,7 +59,7 @@
                             {{ $item->value }}
                         </div>
                     @endif
-
+                     
                 </h3>
 
                 <div class="price-section d-flex flex-column align-items-start mb-3 mt-1 ">
@@ -96,7 +96,7 @@
 
                 </div>
 
-                <button class="btn w-100 main-color-one-bg text-white">
+                <button class="btn w-100 main-color-one-bg text-white btn-add-to-cart"  data-variant="{{ $item->id }}">
                     <i class="bi bi-cart-plus me-2 fs-5"></i>
                         افزودن به سبد خرید
                 </button>

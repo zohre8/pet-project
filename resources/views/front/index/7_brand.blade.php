@@ -15,7 +15,7 @@
             <div class="swiper-wrapper">
                 @foreach ($brands as $brand)
                     <div class="swiper-slide">
-                        <a href="">
+                        <a href="{{ route('front.shop', ['brand' => $brand->slug]) }}">
                             <div class="image text-center">
                             <img alt="{{ $brand->title }}" class="img-fluid" src="{{$brand->photo->thumbnail ? url($brand->photo->thumbnail) : url('assets/front/image/brand/brand.png') }}" />
                             </div>
