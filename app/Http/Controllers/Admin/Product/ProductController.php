@@ -161,7 +161,7 @@ class ProductController extends Controller
 
             return redirect($this->controller_title('url_back'))->with('flash_message', 'اطلاعات با موفقیت افزوده شد');
         } catch (\Exception $e) {
-            dd($e);
+            dd($e->getMessage());
             return redirect()->back()->withInput()->with('err_message', 'برای افزودن به مشکل خوردیم، مجدد تلاش کنید');
         }
     }
