@@ -39,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->redirectGuestsTo(function ($request) {
+            return route('front.user.login');
+        });
         $middleware->alias([
             'Html' => Spatie\Html\Facades\Html::class,
             'Excel' => Maatwebsite\Excel\Facades\Excel::class,

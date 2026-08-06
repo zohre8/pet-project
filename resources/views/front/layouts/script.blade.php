@@ -107,4 +107,68 @@
       });
 
       stories();
+
+        function refreshCartDrawer(res) {
+            if (res.drawer_html) {
+                $('#cart-drawer-body').html(res.drawer_html);
+            }
+            if (typeof res.count !== 'undefined') {
+                $('#cart-drawer-count').text('(' + res.count + ' هاپو‌کالا)');
+                $('#cart-count-badge').text(res.count);
+            }
+        }
+
+        $(document).on('click', '.btn-add-to-cart', function () {
+
+            let variantId = $('#variantSelect').val();
+            let qty = $('input[name="count"]').val() || 1;
+
+            let extraServices = [];
+            $('.extra-service:checked').each(function () {
+                extraServices.push({
+                    id: $(this).attr('id'),
+                    title: $(this).closest('label').text().trim(),
+                    price: $(this).data('price')
+                });
+            });
+
+            $.ajax({
+                url: "{{ route('front.cart.add') }}",
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    variant_id: variantId,
+                    qty: qty,
+                    extra_services: extraServices
+                },
+                success: function (res) {
+
+                    if (res.status) {
+                        refreshCartDrawer(res);
+
+                        Toast.fire({ icon: 'success', title: res.message });
+
+                        let offcanvas = new bootstrap.Offcanvas('#offcanvasCart');
+                        offcanvas.show();
+                    }
+                },
+                error: function (xhr) {
+                    Toast.fire({ icon: 'error', title: xhr.responseJSON?.message || 'خطا در افزودن به سبد' });
+                }
+            });
+        });
+
+        $(document).on('click', '.cart-drawer-delete', function () {
+
+            let itemId = $(this).data('id');
+
+            $.ajax({
+                url: "{{ url('cart/remove') }}/" + itemId,
+                type: "DELETE",
+                data: { _token: "{{ csrf_token() }}" },
+                success: function (res) {
+                    refreshCartDrawer(res);
+                }
+            });
+        });
     </script>

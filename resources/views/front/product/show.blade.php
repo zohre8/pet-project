@@ -236,7 +236,7 @@
                         <input type="text" name="count" class="counter form-control text-center w-50" value="1" />
                       </label>
                     </div>
-                    <button class="btn justify-content-center main-color-two-bg w-100 text-center btn-add-to-cart text-white py-3 font-16 rounded-3">
+                    <button type="button" class="btn justify-content-center main-color-two-bg w-100 text-center btn-add-to-cart text-white py-3 font-16 rounded-3">
                       <i class="bi bi-basket me-2 lh-sm fs-4"></i>
                       افزودن به سبد خرید
                     </button>

@@ -1,8 +1,12 @@
 <?php
 
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Front\CartController;
+use App\Http\Controllers\Front\CheckoutController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\PaymentController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
 //index
@@ -46,7 +50,39 @@ Route::post('/user/login', [LoginController::class, 'login'])->name('login');
 Route::get('/register', [HomeController::class, 'register'])->name('user.register');
 Route::post('/user/register', [RegisterController::class, 'register'])->name('register');
 
+//cart
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update/{itemId}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/remove/{itemId}', [CartController::class, 'remove'])->name('cart.remove');
+Route::get('/cart/count', [CartController::class, 'count'])->name('cart.count');
+Route::get('/cart/drawer', [CartController::class, 'drawer'])->name('cart.drawer');
+Route::post('/cart/save-for-later/{itemId}', [CartController::class, 'saveForLater'])->name('cart.save-for-later');
+Route::post('/cart/move-to-cart/{itemId}', [CartController::class, 'moveToCart'])->name('cart.move-to-cart');
+Route::post('/cart/transfer-all-to-saved', [CartController::class, 'transferAllToSaved'])->name('cart.transfer-all-to-saved');
+Route::post('/cart/transfer-all-to-cart', [CartController::class, 'transferAllToCart'])->name('cart.transfer-all-to-cart');
+Route::delete('/cart/delete-all', [CartController::class, 'deleteAllInCart'])->name('cart.delete-all');
+
+Route::middleware('auth')->group(function () {
+    //checkout
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/shipping-method/{shippingMethodId}/time-slots', [CheckoutController::class, 'timeSlots'])->name('checkout.time-slots');
+
+    //payment
+    Route::get('/payment/test/{order}/{authority}', [PaymentController::class, 'testShow'])->name('payment.test.show');
+    Route::post('/payment/callback/{orderId}', [PaymentController::class, 'callback'])->name('payment.callback');
+    Route::get('/payment/success/{orderId}', [PaymentController::class, 'success'])->name('payment.success');
+    Route::get('/payment/fail/{orderId}', [PaymentController::class, 'fail'])->name('payment.fail');
+    Route::get('/payment/retry/{orderId}', [PaymentController::class, 'retry'])->name('payment.retry');
+
+    //order (user side)
+    Route::get('/order', [OrderController::class, 'index'])->name('order.index');
+    Route::get('/order/{id}', [OrderController::class, 'show'])->name('order.show');
+    Route::post('order/{id}/status', [OrderController::class, 'updateStatus'])->name('order.status');
+});
+
+
 //link
 Route::get('/{link}', [HomeController::class, 'link'])->name('front.landing');
-
 

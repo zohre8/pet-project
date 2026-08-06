@@ -47,6 +47,13 @@
                                                 </div>
                                                 <div class="col-md-12">
                                                     <p>
+                                                        <strong>آدرس : </strong>
+                                                        <a class="btn btn-primary" href="{{route('admin.address.index')}}">افزودن</a>
+                                                    </p>
+                                                    <hr/>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <p>
                                                         <strong>وضعیت پنل : </strong>
                                                         <span>{!! status($item->status) !!}
                                                             @if($item->status=='blocked' && $item->info_blocked)

@@ -13,9 +13,9 @@
     @if (!request()->routeIs(['front.user.login','front.user.register']))
         <x-footer/>
 
-        <!--============ start cart drawer ==============-->
+        <!--============ start cart.html drawer ==============-->
             @include('front.layouts.includes_front.cart')
-        <!--============ end cart drawer ==============-->
+        <!--============ end cart.html drawer ==============-->
         <!--============ start floatings button ==============-->
         <div class="float-btn fw-light fw-bolder py-0">
         <div class="container-fluid">

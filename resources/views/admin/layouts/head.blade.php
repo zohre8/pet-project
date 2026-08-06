@@ -41,4 +41,5 @@
         <link href="{{URL::asset('assets/admin/plugins/progress/normalize.css')}}" rel="stylesheet"/>
         <link href="{{URL::asset('assets/admin/plugins/progress/asPieProgress.css')}}" rel="stylesheet"/>
     @endif
+    @yield('styles')
 </head>

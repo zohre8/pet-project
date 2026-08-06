@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-
 Route::get('/welcome', [HomeController::class, 'welcome'])->name('welcome');
 
 if (!session()->has('locale')) {

@@ -1,0 +1,76 @@
+@extends(is_admin_panel() ? 'admin.layouts.app' : 'front.layouts.front', ['tbl' => true])
+
+@section('content')
+    <div class="row mt-5">
+        <div class="col-xl-12">
+            <div class="card">
+                <div class="card-header border-0">
+                    <h4>{{ $title }}</h4>
+                </div>
+
+                @can('order_filter')
+                    <div class="card-body border-bottom">
+                        <form method="GET" class="d-flex gap-2 flex-wrap">
+                            <select name="shipping_method_id" class="form-control select2-show-search" style="max-width:220px" onchange="this.form.submit()">
+                                <option value="">همه روش‌های ارسال</option>
+                                @foreach($shippingMethods as $method)
+                                    <option value="{{ $method->id }}" {{ request('shipping_method_id') == $method->id ? 'selected' : '' }}>
+                                        {{ $method->title }} ({{ $method->orders_count }})
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <select name="status" class="form-control select2-show-search" style="max-width:220px" onchange="this.form.submit()">
+                                <option value="">همه وضعیت‌ها</option>
+                                @foreach(['pending_payment','processing','shipped','delivered','canceled','expired'] as $status)
+                                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
+                                        {{ (new \App\Models\Order(['status'=>$status]))->statusLabel() }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    </div>
+                @endcan
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-vcenter table-bordered" id="tbl_1">
+                            <thead>
+                            <tr>
+                                <th>کد سفارش</th>
+                                @can('order_filter')
+                                    <th>خریدار</th>
+                                @endcan
+                                <th>روش ارسال</th>
+                                <th>مبلغ کل</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ</th>
+                                <th>عملیات</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($items as $item)
+                                <tr>
+                                    <td>{{ $item->code }}</td>
+                                    @can('order_filter')
+                                        <td>{{ $item->user->name ?? '-' }}</td>
+                                    @endcan
+                                    <td>{{ $item->shipping_title_snapshot ?? '-' }}</td>
+                                    <td>{{ number_format($item->total) }} تومان</td>
+                                    <td><span class="badge bg-primary">{{ $item->statusLabel() }}</span></td>
+                                    <td>{{ verta($item->created_at)->format('d F Y') }}</td>
+                                    <td>
+                                        <a href="{{ panel_route('order.show', $item->id) }}" class="action-btns1">
+                                            <i class="feather feather-eye text-info"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
