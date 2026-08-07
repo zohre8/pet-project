@@ -93,7 +93,7 @@
                                             @else
                                                 __
                                             @endif
-                                            @endif
+                                        @endif
                                     </td>
                                     <td>
                                         {{$item->brand->title}}

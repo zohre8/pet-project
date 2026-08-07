@@ -95,6 +95,7 @@ Route::get('form/contact/list', [AllFormController::class,'contact'])->name('for
 
 //newsletter
 Route::get('form/newsletter/list', [AllFormController::class,'newsletter'])->name('form.newsletter.index');
+Route::post('/admin/newsletter/export', [AllFormController::class, 'export'])->name('newsletter.export');
 
 //Blog
 Route::resource('blog', BlogController::class);

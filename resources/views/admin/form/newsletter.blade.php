@@ -12,6 +12,9 @@
         </div>
         <div class="card-body">
           <div class="table-responsive">
+            <button type="button" id="exportExcel" class="btn btn-success mb-3">
+                خروجی Excel
+            </button>
             <table class="table  table-vcenter text-nowrap table-bordered border-bottom" id="tbl_1">
               <thead>
               <tr>
@@ -62,7 +65,40 @@
 @push('in_tag_script')
     <script>
 
-document.addEventListener('DOMContentLoaded', function(){
+   $("#exportExcel").click(function(){
+
+        let ids = [];
+        $(".itemCheckbox:checked").each(function(){
+            ids.push($(this).val());
+        });
+
+        if(ids.length === 0){
+            alert('لطفا حداقل یک مورد انتخاب کنید');
+            return;
+        }
+
+        $.ajax({
+            url: "{{ route('admin.newsletter.export') }}",
+            type: "POST",
+            headers:{
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            data:{
+                ids: ids
+            },
+            success:function(response){
+
+                if(response.status){
+                    window.location.href = response.url;
+                }
+            },
+            error:function(){
+                alert('خطایی رخ داده است');
+            }
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function(){
 
     let checkAll = document.getElementById('checkAll');
 

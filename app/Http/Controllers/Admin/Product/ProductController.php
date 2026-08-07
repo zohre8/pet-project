@@ -63,7 +63,7 @@ class ProductController extends Controller
 
     public function index()
     {
-        $items = Product::with('category.parent','brand')
+        $items = Product::with('category.parent.parent.parent','brand','photo')
         ->withCount([
             'attributes',
             'comments',
