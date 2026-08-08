@@ -61,7 +61,7 @@
                                     @foreach($menuCategories as $category)
                                         <li class="nav-item bg-ul-f7">
                                             <a class="nav-link"
-                                               href="{{ route('front.shop', ['category' => $category->id]) }}">
+                                               href="{{ route('front.shop', ['category' => $category->slug]) }}">
                                                 {{ $category->title }}
                                             </a>
                                             <span class="showSubMenu"><i class="bi bi-chevron-left"></i></span>
@@ -71,7 +71,7 @@
                                                     @foreach($category->children as $child)
                                                         <li class="nav-item">
                                                             <a class="nav-link"
-                                                               href="{{ route('front.shop', ['category' => $child->id]) }}">
+                                                               href="{{ route('front.shop', ['category' => $child->slug]) }}">
                                                                 {{ $child->title }}
                                                             </a>
 
@@ -83,7 +83,7 @@
                                                                     @foreach($child->children as $sub)
                                                                         <li class="nav-item">
                                                                             <a class="nav-link"
-                                                                               href="{{ route('front.shop', ['category' => $sub->id]) }}">
+                                                                               href="{{ route('front.shop', ['category' => $sub->slug]) }}">
                                                                                 {{ $sub->title }}
                                                                             </a>
                                                                         </li>

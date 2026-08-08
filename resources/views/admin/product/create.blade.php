@@ -86,14 +86,15 @@
                     {{Form::text('slug', null, array('class' => 'form-control slug_input','readonly'))}}
                 </div>
              </div>
-            <div class="row">
 
+            <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
-                        {{Form::label('description', 'دسته اصلی')}}
-                        <select id="parent_category" class="form-control">
+                        <label for="parent_category">دسته اصلی</label>
 
-                            <option value="">انتخاب کنید</option>
+                        <select id="parent_category"
+                                class="form-control select2-show-search"
+                                multiple>
 
                             @foreach($cats as $cat)
 
@@ -107,30 +108,37 @@
 
                             @endforeach
 
-                            </select>
-                    </div>
-                </div>
-
-                <div class="col-md-4"  id="child_box" style="display:none;" >
-                    <div class="form-group">
-                        {{Form::label('description', 'زیر دسته ')}}
-                        <select id="child_category" class="form-control">
-                            <option value="">انتخاب کنید</option>
                         </select>
                     </div>
                 </div>
-
-                <div class="col-md-4" id="last_box" style="display:none;" >
+                <div class="col-md-4" id="child_box" style="display:none;">
                     <div class="form-group">
-                        {{Form::label('description', 'زیر دسته دوم ')}}
-                        <select id="last_category" class="form-control">
-                            <option value="">انتخاب کنید</option>
+
+                        <label for="child_category">زیر دسته</label>
+
+                        <select id="child_category"
+                                class="form-control select2-show-search"
+                                multiple>
                         </select>
+
                     </div>
                 </div>
+                <div class="col-md-4" id="last_box" style="display:none;">
+                    <div class="form-group">
 
-                <input type="hidden" name="category_id" id="category_id">
+                        <label for="last_category">زیر دسته دوم</label>
+
+                        <select id="last_category"
+                                class="form-control select2-show-search"
+                                multiple>
+                        </select>
+
+                    </div>
+                </div>
             </div>
+            <input type="hidden" name="category_ids" id="category_ids">
+
+
             <div class="row">
 
               @if(count($brands))
@@ -252,102 +260,226 @@
 @endsection
 @push('in_tag_script')
 <script>
+// $(document).ready(function () {
+
+//     $('#parent_category').on('change', function () {
+
+//         let id = $(this).val();
+
+//         $('#category_id').val(id);
+
+//         $('#child_category').html('<option value="">انتخاب کنید</option>');
+//         $('#last_category').html('<option value="">انتخاب کنید</option>');
+
+//         $('#child_box').hide();
+//         $('#last_box').hide();
+
+//         if (id == '') {
+//             return;
+//         }
+
+//         $.ajax({
+//             url: "{{ route('admin.category.children') }}",
+//             type: "GET",
+//             data: {
+//                 id: id
+//             },
+//             success: function (res) {
+
+//                 if (res.length > 0) {
+
+//                     $('#child_box').show();
+
+//                     $.each(res, function (index, item) {
+//                         $('#child_category').append(
+//                             '<option value="' + item.id + '">' + item.title + '</option>'
+//                         );
+//                     });
+
+//                 }
+
+//             }
+//         });
+
+//     });
+
+
+//     $('#child_category').on('change', function () {
+
+//         let id = $(this).val();
+
+//         if (id != '') {
+//             $('#category_id').val(id);
+//         }
+
+//         $('#last_category').html('<option value="">انتخاب کنید</option>');
+//         $('#last_box').hide();
+
+//         if (id == '') {
+//             return;
+//         }
+
+//         $.ajax({
+//             url: "{{ route('admin.category.children') }}",
+//             type: "GET",
+//             data: {
+//                 id: id
+//             },
+//             success: function (res) {
+
+//                 if (res.length > 0) {
+
+//                     $('#last_box').show();
+
+//                     $.each(res, function (index, item) {
+//                         $('#last_category').append(
+//                             '<option value="' + item.id + '">' + item.title + '</option>'
+//                         );
+//                     });
+
+//                 }
+
+//             }
+//         });
+
+//     });
+
+
+//     $('#last_category').on('change', function () {
+
+//         let id = $(this).val();
+
+//         if (id != '') {
+//             $('#category_id').val(id);
+//         }
+
+//     });
+
+// });
+
 $(document).ready(function () {
 
     $('#parent_category').on('change', function () {
 
-        let id = $(this).val();
+        let ids = $(this).val() || [];
 
-        $('#category_id').val(id);
+        $('#child_category')
+            .empty()
+            .trigger('change');
 
-        $('#child_category').html('<option value="">انتخاب کنید</option>');
-        $('#last_category').html('<option value="">انتخاب کنید</option>');
+        $('#last_category')
+            .empty()
+            .trigger('change');
 
         $('#child_box').hide();
         $('#last_box').hide();
 
-        if (id == '') {
+        if (ids.length === 0) {
+            updateCategoryIds();
             return;
         }
 
-        $.ajax({
-            url: "{{ route('admin.category.children') }}",
-            type: "GET",
-            data: {
-                id: id
-            },
-            success: function (res) {
+        loadChildren(
+            ids,
+            '#child_category',
+            '#child_box'
+        );
 
-                if (res.length > 0) {
-
-                    $('#child_box').show();
-
-                    $.each(res, function (index, item) {
-                        $('#child_category').append(
-                            '<option value="' + item.id + '">' + item.title + '</option>'
-                        );
-                    });
-
-                }
-
-            }
-        });
-
+        updateCategoryIds();
     });
 
 
     $('#child_category').on('change', function () {
 
-        let id = $(this).val();
+        let ids = $(this).val() || [];
 
-        if (id != '') {
-            $('#category_id').val(id);
-        }
+        $('#last_category')
+            .empty()
+            .trigger('change');
 
-        $('#last_category').html('<option value="">انتخاب کنید</option>');
         $('#last_box').hide();
 
-        if (id == '') {
+        if (ids.length === 0) {
+            updateCategoryIds();
             return;
         }
 
-        $.ajax({
-            url: "{{ route('admin.category.children') }}",
-            type: "GET",
-            data: {
-                id: id
-            },
-            success: function (res) {
+        loadChildren(
+            ids,
+            '#last_category',
+            '#last_box'
+        );
 
-                if (res.length > 0) {
-
-                    $('#last_box').show();
-
-                    $.each(res, function (index, item) {
-                        $('#last_category').append(
-                            '<option value="' + item.id + '">' + item.title + '</option>'
-                        );
-                    });
-
-                }
-
-            }
-        });
-
+        updateCategoryIds();
     });
 
 
     $('#last_category').on('change', function () {
 
-        let id = $(this).val();
+        updateCategoryIds();
 
-        if (id != '') {
-            $('#category_id').val(id);
+    });
+
+
+ function loadChildren(ids, selectId, boxId) {
+
+    $.ajax({
+
+        url: "{{ route('admin.category.children') }}",
+
+        type: "GET",
+
+        data: {
+            'ids[]': ids
+        },
+
+        success: function (res) {
+
+            if (res.length > 0) {
+
+                $(boxId).show();
+
+                $.each(res, function (index, item) {
+
+                    $(selectId).append(
+                        $('<option>', {
+                            value: item.id,
+                            text: item.title
+                        })
+                    );
+
+                });
+
+                $(selectId).trigger('change.select2');
+            }
+
         }
 
     });
 
+}
+
+    function updateCategoryIds() {
+
+        let level1 = $('#parent_category').val() || [];
+        let level2 = $('#child_category').val() || [];
+        let level3 = $('#last_category').val() || [];
+
+        let ids = [
+            ...level1,
+            ...level2,
+            ...level3
+        ];
+
+        // حذف موارد تکراری
+        ids = [...new Set(ids)];
+
+        $('#category_ids').val(JSON.stringify(ids));
+
+    }
+
 });
+
    //#addVariant
 
 

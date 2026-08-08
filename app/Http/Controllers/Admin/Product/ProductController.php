@@ -63,7 +63,7 @@ class ProductController extends Controller
 
     public function index()
     {
-        $items = Product::with('category.parent.parent.parent','brand','photo')
+        $items = Product::with('categories.parent.parent','brand','photo')
         ->withCount([
             'attributes',
             'comments',
@@ -95,10 +95,9 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request)
     {
-
         try {
                 $item = Product::create([
-                    'category_id' => $request->category_id,
+                  //  'category_id' => $request->category_id,
                     'brand_id' => $request->brand,
                     'title' => $request->title,
                     'title_en' => $request->title_en,
@@ -116,6 +115,11 @@ class ProductController extends Controller
                     'min_stock'=>$request->min_stock,
                     'tags' => $request->tags ?? [],
                 ]);
+
+                $categoryIds = json_decode($request->category_ids, true) ?? [];
+
+                $item->categories()->sync($categoryIds);
+
             //create product
             if ($request->hasFile('photo')) {
                     PhotoService::upload(
@@ -166,32 +170,73 @@ class ProductController extends Controller
         }
     }
 
+
+
     public function edit($id)
     {
         $url_back = $this->controller_title('url_back');
-        $item =  Product::with([
-                    'photo',
-                    'gallery'
-                ])->findOrFail($id);
+
+        $item = Product::with([
+            'photo',
+            'gallery',
+            'categories'
+        ])->findOrFail($id);
+
+        $selectedCategoryIds = $item->categories
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
+
         $cats = Category::orderBy('sort')->get();
-        $variants = ProductVariant::where('product_id',$id)->with(['attribute.items','attributeItem'])->get();
-        $attributes = Attribute::where('use_in_variant','yes')->get();
-        $category = $item->category;
-        $parent = $category?->parent;
-        $grandParent = $parent?->parent;
+
+        $variants = ProductVariant::where('product_id', $id)
+            ->with([
+                'attribute.items',
+                'attributeItem'
+            ])
+            ->get();
+
+        $attributes = Attribute::where('use_in_variant', 'yes')->get();
+
         $brands = Brand::orderBy('sort')->get();
+
         $tags = Tag::orderBy('sort')->get();
 
-        return view('admin.product.edit', compact('url_back','item','cats','category','parent','grandParent',
-            'brands','tags','variants','attributes'),['title'=>$this->controller_title('edit')]);
+        $allCategories = $cats->map(function ($cat) {
+        return [
+            'id' => (int) $cat->id,
+            'parent_id' => $cat->parent_id ? (int) $cat->parent_id : null,
+            'title' => $cat->title,
+        ];
+    })->values()->toArray();
+
+
+        return view('admin.product.edit',compact('url_back', 'item','cats', 'brands', 'tags', 'variants', 'attributes', 'selectedCategoryIds', 'allCategories'),
+            [
+                'title' => $this->controller_title('edit')
+            ]
+        );
     }
+
+
 
     public function update(ProductRequest $request, $id)
     {
         $item = Product::findOrFail($id);
         try {
+
+        $categoryIds = json_decode($request->category_ids, true) ?? [];
+
+        $categoryIds = collect($categoryIds)
+            ->map(fn($id) => (int) $id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->toArray();
+
+
             Product::where('id', $id)->update([
-                'category_id' => $request->category_id,
+              //  'category_id' => $request->category_id,
                 'brand_id' => $request->brand,
                 'title' => $request->title,
                 'title_en' => $request->title_en,
@@ -208,6 +253,8 @@ class ProductController extends Controller
                 'tags' => $request->tags ?? [],
 
             ]);
+
+             $item->categories()->sync($categoryIds);
             //edit product
 
             if ($request->hasFile('photo')) {

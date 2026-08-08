@@ -81,19 +81,26 @@ class AppServiceProvider extends ServiceProvider
             $sett = Setting::first();
             $seo = $this->getSeoData();
 
-            $menuCategories = Category::whereNull('parent_id')
-                                        ->where('show_in_menu','yes')
-                                        ->where('status','active')
-                                        ->with([
-                                            'children' => function($q){
-                                                $q->where('status','active')
-                                                ->where('show_in_menu','yes')
-                                                ->with('children');
-                                            },
-                                            'photo'
-                                        ])
-                                        ->orderBy('sort')
-                                        ->get();
+           $menuCategories = Category::whereNull('parent_id')
+                    ->where('show_in_menu', 'yes')
+                    ->where('status', 'active')
+                    ->with([
+                        'children' => function ($q) {
+                            $q->where('status', 'active')
+                            ->where('show_in_menu', 'yes')
+                            ->with([
+                                'children' => function ($q) {
+                                    $q->where('status', 'active')
+                                        ->where('show_in_menu', 'yes')
+                                        ->with('children');
+                                },
+                                'photo'
+                            ]);
+                        },
+                        'photo'
+                    ])
+                    ->orderBy('sort')
+                    ->get();
 
             $menuBrands = Brand::active()
                                 ->where('is_featured','yes')

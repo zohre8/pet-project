@@ -33,7 +33,7 @@ class ProductRequest extends FormRequest
             case 'POST':
             {
                 return [
-                    'category_id' => 'required',
+                    // 'category_id' => 'required',
                     'title' => 'required|max:175',
                     'text' => 'required',
                     'photo' => "required|image|mimes:jpeg,jpg,png,webp|max:2048",
@@ -44,7 +44,7 @@ class ProductRequest extends FormRequest
             {
                 $id=$this->request->get('id');
                 return [
-                    'category_id' => 'required',
+                    // 'category_id' => 'required',
                     'title' => 'required|max:175',
                     'text' => 'required',
                     'photo' => "nullable|image|mimes:jpeg,jpg,png,webp|max:2048",

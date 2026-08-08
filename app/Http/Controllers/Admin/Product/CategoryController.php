@@ -257,12 +257,26 @@ class CategoryController extends Controller
         }
     }
 
+    // public function children(Request $request)
+    // {
+    //     return Category::where('parent_id',$request->id)
+    //         ->orderBy('title')
+    //         ->get();
+    // }
+
+
     public function children(Request $request)
-    {
-        return Category::where('parent_id',$request->id)
-            ->orderBy('title')
-            ->get();
+{
+    $ids = $request->input('ids', []);
+
+    if (!is_array($ids)) {
+        $ids = [$ids];
     }
+
+    return Category::whereIn('parent_id', $ids)
+        ->orderBy('title')
+        ->get();
+}
 
     public function getParent($id)
     {

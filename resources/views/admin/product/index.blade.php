@@ -81,20 +81,25 @@
                                     </td>
 
                                     <td>
-                                      @if($item->category)
-                                            @if($item->category)
-                                                <div class="category-list">
-                                                    @foreach($item->category->parent_categories as $category)
-                                                        <div class="d-inline-block bg-primary text-white px-2 py-1 rounded me-1 mb-1">
-                                                            {{ $category }}
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            @else
-                                                __
-                                            @endif
-                                        @endif
+                                        @forelse($item->leaf_categories as $category)
+
+                                            <div class="d-flex align-items-center flex-wrap mb-2">
+
+                                                @foreach($category->category_path as $title)
+
+                                                    <span class="d-inline-block bg-primary text-white px-2 py-1 rounded ml-1 mb-1">
+                                                        {{ $title }}
+                                                    </span>
+
+                                                @endforeach
+
+                                            </div>
+
+                                        @empty
+                                            __
+                                        @endforelse
                                     </td>
+
                                     <td>
                                         {{$item->brand->title}}
                                     </td>
