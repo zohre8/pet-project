@@ -113,6 +113,10 @@
                                             @endforeach
                                         </ul>
                                     </li>
+
+                                    <li class="nav-item bg-ul-f7">
+                                        <a class="nav-link" href="{{ route('front.coupon.index') }}">کدهای تخفیف</a>
+                                    </li>
                                 </ul>
                             </div>
                         </div>
@@ -293,6 +297,10 @@
                             <li class="nav-item">
                                 <a class="nav-link font-14 fw-bold text-dark mco-hover px-3"
                                    href="{{ route('front.contact') }}">تماس با ما</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link font-14 fw-bold text-dark mco-hover px-3"
+                                   href="{{ route('front.coupon.index') }}">کدهای تخفیف</a>
                             </li>
                         </ul>
                     </div>

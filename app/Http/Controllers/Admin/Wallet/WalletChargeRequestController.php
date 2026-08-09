@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Wallet\WalletChargeApproveRequest;
+use App\Models\BankInformation;
 use App\Models\WalletChargeRequest;
 use App\Services\Wallet\WalletService;
 use Illuminate\Http\Request;
@@ -23,7 +24,9 @@ class WalletChargeRequestController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.wallet.wallet-charge-request.index', compact('items'), ['title' => 'درخواست‌های شارژ کیف پول']);
+        $bank = BankInformation::find(1);
+
+        return view('admin.wallet.wallet-charge-request.index', compact('items', 'bank'), ['title' => 'درخواست‌های شارژ کیف پول']);
     }
 
     public function approve(WalletChargeApproveRequest $request, $id, WalletService $walletService)
@@ -47,5 +50,24 @@ class WalletChargeRequestController extends Controller
         $walletService->rejectChargeRequest($chargeRequest, Auth::id(), $request->admin_note);
 
         return back()->with('flash_message', 'درخواست رد شد');
+    }
+
+    public function bank_information(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'cart' => 'required|string|digits:16',
+        ], [
+            'name.required' => 'نام صاحب حساب الزامی است.',
+            'name.max' => 'نام صاحب حساب نباید بیشتر از ۲۵۵ کاراکتر باشد.',
+            'cart.required' => 'شماره کارت الزامی است.',
+            'cart.digits' => 'شماره کارت باید دقیقاً ۱۶ رقم باشد.',
+        ]);
+        $bankInformation = BankInformation::find($id);
+        $bankInformation->update([
+            'cart' => $request->cart,
+            'name' => $request->name,
+        ]);
+        return back()->with('flash_message', 'اطلاعات حساب بانکی با موفقیت ویرایش شد');
     }
 }

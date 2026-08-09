@@ -221,26 +221,24 @@
                             </a>
                         </li>
                     @endforeach
+                    <li>
+                        <a href="{{route('admin.order.index',['view' => 'reserved'])}}" class="nav-link d-flex align-items-center justify-content-between">
+                            <span>سفارشات رزرو شده</span>
+                            @if($sidebarReservedOrdersCount > 0)
+                                <span class="badge bg-warning text-dark">{{$sidebarReservedOrdersCount}}</span>
+                            @endif
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{route('admin.order.index',['view' => 'failed'])}}" class="nav-link d-flex align-items-center justify-content-between">
+                            <span>فاکتورهای ناموفق</span>
+                            @if($sidebarFailedOrdersCount > 0)
+                                <span class="badge bg-danger">{{$sidebarFailedOrdersCount}}</span>
+                            @endif
+                        </a>
+                    </li>
                 </ul>
             </li>
-
-
-            <li class="slide">
-                <a class="side-menu__item" data-toggle="slide" href="#">
-                    <i class="fa fa-list-alt sidemenu_icon"></i>
-                    <span class="side-menu__label"> لیست سفارشات من</span><i class="angle fa fa-angle-left"></i>
-                </a>
-                <ul class="slide-menu">
-
-                    <li><a href="{{route('admin.service.index')}}" class="slide-item"> سفارشات رزرو شده من</a></li>
-
-                    <li><a href="{{route('admin.faq.index')}}" class="slide-item">لیست سفارشات من</a></li>
-
-                    <li><a href="{{route('admin.banner.index')}}" class="slide-item">فاکتورهای ناموفق </a></li>
-
-                </ul>
-            </li>
-            {{-- درست شود بعد --}}
 
             @canany(['blog_list','blog_categor_list'])
                 <li class="slide">

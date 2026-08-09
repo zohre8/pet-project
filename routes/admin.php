@@ -262,3 +262,4 @@ Route::post('wallet-charge-request/{id}/approve', [WalletChargeRequestController
 Route::post('wallet-charge-request/{id}/reject', [WalletChargeRequestController::class, 'reject'])->name('wallet-charge-request.reject');
 Route::get('wallet', [WalletController::class, 'index'])->name('wallet.index');
 Route::post('wallet/charge-request', [WalletController::class, 'storeChargeRequest'])->name('wallet.charge-request.store');
+Route::patch('bank/{id}', [WalletChargeRequestController::class, 'bank_information'])->name('bank.update');

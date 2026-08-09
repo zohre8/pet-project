@@ -18,6 +18,12 @@ class OrderController extends Controller
             $query->where('user_id', Auth::id());
         }
 
+        if ($request->view === 'reserved') {
+            $query->where('status', 'pending_payment');
+        } elseif ($request->view === 'failed') {
+            $query->whereIn('status', ['canceled', 'expired']);
+        }
+
         $query->byShipping($request->shipping_method_id)
             ->byStatus($request->status);
 
@@ -27,9 +33,23 @@ class OrderController extends Controller
             $q->where('status', '!=', 'expired');
         }])->orderBy('sort')->get();
 
-        return view('order.index', compact('items', 'shippingMethods'), [
+        $reservedCount = (clone $this->baseOrderQuery())->where('status', 'pending_payment')->count();
+        $failedCount = (clone $this->baseOrderQuery())->whereIn('status', ['canceled', 'expired'])->count();
+
+        return view('order.index', compact('items', 'shippingMethods', 'reservedCount', 'failedCount'), [
             'title' => 'سفارشات',
         ]);
+    }
+
+    protected function baseOrderQuery()
+    {
+        $query = Order::query();
+
+        if (!Auth::user()->hasAnyRole(['developer', 'admin'])) {
+            $query->where('user_id', Auth::id());
+        }
+
+        return $query;
     }
 
     public function show($id)

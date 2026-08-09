@@ -50,6 +50,12 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
+                                {{Form::label('min_order_amount', 'کف خرید (تومان) - خالی = بدون محدودیت')}}
+                                {{Form::number('min_order_amount', null, array('class' => 'form-control'))}}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
                                 {{Form::label('usage_limit_per_user', 'سقف استفاده هر کاربر *')}}
                                 {{Form::number('usage_limit_per_user', 1, array('class' => 'form-control'))}}
                             </div>
@@ -60,24 +66,16 @@
                                 {{Form::text('expires_at', null, array('class' => 'form-control persian_calendar'))}}
                             </div>
                         </div>
-                        <div class="row mt-3">
-                            <div class="col-md-12">
-                                <div class="form-check form-switch">
-                                    {{Form::checkbox('show_in_site', 1, false, ['class' => 'form-check-input', 'id' => 'show_in_site'])}}
-                                    <label class="form-check-label" for="show_in_site">نمایش در صفحه کدهای تخفیف سایت</label>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group mt-3">
-                                    {{Form::label('min_order_amount', 'کف خرید (تومان) - خالی = بدون محدودیت')}}
-                                    {{Form::number('min_order_amount', null, array('class' => 'form-control'))}}
-                                </div>
+                        <div class="col-md-12">
+                            <div class="form-check form-switch">
+                                <label class="form-check-label" for="show_in_site">نمایش در صفحه کدهای تخفیف سایت</label>
+                                {{Form::checkbox('show_in_site', 1, false, ['class' => 'form-check-input', 'id' => 'show_in_site'])}}
                             </div>
                         </div>
 
                         <hr>
                         <h5 class="mb-3">محدودیت دسته‌بندی (اختیاری - خالی = همه محصولات)</h5>
-                        <div class="row">
+                        <div class="row col-12">
                             <div class="col-md-4">
                                 <div class="form-group">
                                     {{Form::label('categories_level1', 'دسته‌های سطح ۱')}}

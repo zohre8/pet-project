@@ -11,8 +11,11 @@
                 @can('order_filter')
                     <div class="card-body border-bottom">
                         <form method="GET">
+                            @if(request('view'))
+                                <input type="hidden" name="view" value="{{request('view')}}">
+                            @endif
                             <div class="row">
-                                <div class="col-6">
+                                <div class="col-5">
                                     <select name="shipping_method_id" class="form-control  select2-show-search" style="max-width:220px" onchange="this.form.submit()">
                                         <option value="">همه روش‌های ارسال</option>
                                         @foreach($shippingMethods as $method)
@@ -22,7 +25,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-5">
                                     <select name="status" class="form-control col-6 select2-show-search" style="max-width:220px" onchange="this.form.submit()">
                                         <option value="">همه وضعیت‌ها</option>
                                         @foreach(['pending_payment','processing','preparing','shipped','delivered','canceled','refunded_from_bank','expired'] as $status)
@@ -31,6 +34,13 @@
                                             </option>
                                         @endforeach
                                     </select>
+                                </div>
+                                <div class="col-2">
+                                    @if(request()->hasAny(['shipping_method_id', 'status', 'view']))
+                                        <a href="{{ panel_route('order.index') }}" class="btn btn-outline-danger btn-sm">
+                                            <i class="feather feather-x-circle"></i> حذف فیلترها
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
                         </form>
@@ -77,6 +87,11 @@
                                     <td><span class="badge bg-primary">{{ $item->statusLabel() }}</span></td>
                                     <td>{{ verta($item->created_at)->format('d F Y') }}</td>
                                     <td>
+                                        @if($item->status == 'pending_payment' && $item->user_id == auth()->id())
+                                            <a href="{{route('front.payment.retry',$item->id)}}" class="btn btn-sm btn-success">
+                                                <i class="feather feather-credit-card"></i> پرداخت
+                                            </a>
+                                        @endif
                                         <a href="{{ panel_route('order.show', $item->id) }}" class="action-btns1">
                                             <i class="feather feather-eye text-info"></i>
                                         </a>

@@ -4,8 +4,14 @@
     <div class="row mt-5">
         <div class="col-xl-8">
             <div class="card">
-                <div class="card-header border-0">
+                <div class="card-header border-0 d-flex align-items-center justify-content-between">
                     <h4>سفارش {{ $order->code }} — <span class="badge bg-primary">{{ $order->statusLabel() }}</span></h4>
+
+                    @if($order->status == 'pending_payment' && $order->user_id == auth()->id())
+                        <a href="{{route('front.payment.retry',$order->id)}}" class="btn btn-success">
+                            <i class="feather feather-credit-card"></i> پرداخت کردن
+                        </a>
+                    @endif
                 </div>
                 <div class="card-body">
                     <table class="table table-bordered">

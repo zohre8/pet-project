@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Wallet\WalletChargeRequestStoreRequest;
+use App\Models\BankInformation;
 use App\Models\WalletChargeRequest;
 use App\Services\PhotoService;
 use App\Services\Wallet\WalletService;
@@ -17,8 +18,8 @@ class WalletController extends Controller
 
         $transactions = $wallet->transactions()->latest()->get();
         $chargeRequests = WalletChargeRequest::with('receipt')->where('user_id', Auth::id())->latest()->get();
-
-        return view('admin.wallet.index', compact('wallet', 'transactions', 'chargeRequests'), ['title' => 'کیف پول من']);
+        $bank = BankInformation::find(1);
+        return view('admin.wallet.index', compact('wallet', 'transactions', 'chargeRequests', 'bank'), ['title' => 'کیف پول من']);
     }
 
     public function storeChargeRequest(WalletChargeRequestStoreRequest $request)

@@ -29,7 +29,7 @@ class CouponController extends Controller
         $level2 = Category::whereHas('parent', fn($q) => $q->whereNull('parent_id'))->orderBy('sort')->get();
         $level3 = Category::whereHas('parent.parent')->orderBy('sort')->get();
 
-        return view('admin.coupon.create', compact('level1', 'level2', 'level3'), ['title' => 'افزودن کد تخفیف']);
+        return view('admin.discount.coupon.create', compact('level1', 'level2', 'level3'), ['title' => 'افزودن کد تخفیف']);
     }
 
     public function store(CouponRequest $request)
@@ -61,7 +61,7 @@ class CouponController extends Controller
 
         $selectedCategoryIds = $item->categories->pluck('id')->all();
 
-        return view('admin.coupon.edit', compact('item', 'level1', 'level2', 'level3', 'selectedCategoryIds'), ['title' => 'ویرایش کد تخفیف']);
+        return view('admin.discount.coupon.edit', compact('item', 'level1', 'level2', 'level3', 'selectedCategoryIds'), ['title' => 'ویرایش کد تخفیف']);
     }
 
     public function update(CouponRequest $request, $id)

@@ -4,8 +4,11 @@
     <div class="row mt-5">
         <div class="col-xl-12">
             <div class="card">
-                <div class="card-header border-0">
-                    <h4>{{$title}}</h4>
+                <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">{{$title}}</h4>
+                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#editBankModal">
+                        <i class="feather feather-edit"></i> ویرایش حساب بانکی
+                    </button>
                 </div>
                 <div class="card-body border-bottom">
                     <form method="GET" class="d-flex">
@@ -83,6 +86,35 @@
         </div>
     </div>
 
+    <div class="modal fade" id="editBankModal" tabindex="-1" role="dialog" aria-labelledby="editBankModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                {{ Form::open(['route' => ['admin.bank.update', $bank->id], 'method' => 'PATCH']) }}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editBankModalLabel">ویرایش اطلاعات حساب بانکی</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="بستن">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        {{ Form::label('name', 'نام صاحب حساب *') }}
+                        {{ Form::text('name', $bank->name ?? null, ['class' => 'form-control', 'required' => true, 'placeholder' => 'نام صاحب حساب را وارد کنید']) }}
+                    </div>
+                    <div class="form-group mb-0">
+                        {{ Form::label('cart', 'شماره کارت *') }}
+                        {{ Form::text('cart', $bank->cart ?? null, ['class' => 'form-control', 'required' => true, 'placeholder' => 'شماره کارت ۱۶ رقمی', 'dir' => 'ltr']) }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                </div>
+                {{ Form::close() }}
+            </div>
+        </div>
+    </div>
+
     @foreach($items as $item)
         @if($item->status == 'pending')
             <div class="modal fade" id="approveModal{{$item->id}}" tabindex="-1" role="dialog"
@@ -140,6 +172,5 @@
                 </div>
             </div>
         @endif
-
     @endforeach
 @endsection

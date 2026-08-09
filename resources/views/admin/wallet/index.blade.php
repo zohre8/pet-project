@@ -124,17 +124,19 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info font-13">
-                        مبلغ مورد نظر را به شماره کارت زیر واریز کرده و
-                        تصویر رسید را آپلود کنید.
-                        پس از بررسی ادمین، کیف پول شما شارژ خواهد شد.
-                        <br>
-                        <strong>
-                            شماره کارت: 6037-XXXX-XXXX-XXXX
+                    @if($bank)
+                        <div class="alert alert-info font-13">
+                            مبلغ مورد نظر را به شماره کارت زیر واریز کرده و
+                            تصویر رسید را آپلود کنید.
+                            پس از بررسی ادمین، کیف پول شما شارژ خواهد شد.
                             <br>
-                            به نام هاپو لند
-                        </strong>
-                    </div>
+                            <strong>
+                                شماره کارت: <span dir="ltr">{{ implode('-', str_split($bank->cart, 4)) }}</span>
+                                <br>
+                                به نام {{ $bank->name }}
+                            </strong>
+                        </div>
+                    @endif
                     <div class="form-group">
                         {{ Form::label('requested_amount', 'مبلغ واریزی (تومان) *') }}
                         {{ Form::number('requested_amount', null, [

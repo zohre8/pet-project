@@ -10,10 +10,12 @@ use App\Models\ContactForm;
 use App\Models\Landing;
 use App\Models\Meta;
 use App\Models\NewsletterSubscriber;
+use App\Models\Order;
 use App\Models\Setting;
 use App\Models\SiteWord;
 use App\Services\Cart\CartService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
@@ -208,6 +210,22 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('cartCount', app(CartService::class)->count());
             }
         );
+
+        View::composer('admin.layouts.includes.sidebar', function ($view) {
+
+            if (!Auth::check()) {
+                return;
+            }
+
+            $query = Order::query();
+
+            if (!Auth::user()->hasAnyRole(['developer', 'admin'])) {
+                $query->where('user_id', Auth::id());
+            }
+
+            $view->with('sidebarReservedOrdersCount', (clone $query)->where('status', 'pending_payment')->count());
+            $view->with('sidebarFailedOrdersCount', (clone $query)->whereIn('status', ['canceled', 'expired'])->count());
+        });
 
     }
 
