@@ -16,15 +16,23 @@ class PaymentMethodRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:150',
-            'key' => 'required|string|in:' . implode(',', PaymentGatewayFactory::keys()) . '|unique:payment_methods,key,' . $this->route('payment_method'),
+            'type' => 'required|in:gateway,wallet,cod',
+            'key' => [
+                'required', 'string',
+                'unique:payment_methods,key,' . $this->route('payment_method'),
+                function ($attribute, $value, $fail) {
+                    if ($this->type === 'gateway' && !in_array($value, PaymentGatewayFactory::keys())) {
+                        $fail('برای نوع «درگاه»، کلید باید یکی از درگاه‌های پیاده‌سازی‌شده باشد.');
+                    }
+                    if ($this->type === 'wallet' && $value !== 'wallet') {
+                        $fail('برای نوع «کیف پول»، کلید باید wallet باشد.');
+                    }
+                    if ($this->type === 'cod' && $value !== 'cod') {
+                        $fail('برای نوع «پرداخت درب منزل»، کلید باید cod باشد.');
+                    }
+                },
+            ],
             'status' => 'required|in:active,pending',
-        ];
-    }
-
-    public function messages()
-    {
-        return [
-            'key.in' => 'کلید انتخابی باید یکی از درگاه‌های پیاده‌سازی‌شده در سیستم باشد',
         ];
     }
 }

@@ -43,10 +43,22 @@ class Order extends Model
     {
         return $this->hasOne(PaymentTransaction::class)->latestOfMany();
     }
+
+    public function couponUsage()
+    {
+        return $this->hasOne(CouponUsage::class);
+    }
+
+    public function giftCardTransactions()
+    {
+        return $this->hasMany(GiftCardTransaction::class);
+    }
+
     public function timeSlot()
     {
         return $this->belongsTo(ShippingTimeSlot::class, 'shipping_time_slot_id');
     }
+
     public function scopeMine($query, $userId)
     {
         return $query->where('user_id', $userId);
@@ -78,12 +90,19 @@ class Order extends Model
         return match ($this->status) {
             'pending_payment' => 'در انتظار پرداخت',
             'processing' => 'در حال پردازش',
+            'preparing' => 'در حال آماده‌سازی',
             'shipped' => 'ارسال شده',
             'delivered' => 'تحویل شده',
             'canceled' => 'لغو شده',
+            'refunded_from_bank' => 'برگشت از بانک',
             'expired' => 'منقضی شده',
             default => $this->status,
         };
+    }
+
+    public function isCancelableByUser()
+    {
+        return $this->status === 'processing';
     }
 
     protected static function boot()

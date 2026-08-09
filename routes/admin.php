@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\Blog\BlogCategoryController;
+use App\Http\Controllers\Admin\Discount\CouponController;
+use App\Http\Controllers\Admin\Discount\GiftCardController;
 use App\Http\Controllers\Admin\Favorite\FavoriteController;
 use App\Http\Controllers\Admin\Other\BannerController;
 use App\Http\Controllers\Admin\Other\LandingController;
@@ -15,6 +17,9 @@ use App\Http\Controllers\Admin\Product\TagController;
 use App\Http\Controllers\Admin\Setting\PaymentMethodController;
 use App\Http\Controllers\Admin\Setting\ShippingMethodController;
 use App\Http\Controllers\Admin\Setting\ShippingTimeSlotController;
+use App\Http\Controllers\Admin\Wallet\WalletChargeRequestController;
+use App\Http\Controllers\Admin\Wallet\WalletController;
+use App\Http\Controllers\GiftCardUsageController;
 use App\Http\Controllers\OrderController;
 use App\Models\Brand;
 use Illuminate\Http\Request;
@@ -212,6 +217,9 @@ Route::get('redirect-status/{id}/{status}', [RedirectController::class,'status']
 Route::get('order', [OrderController::class, 'index'])->name('order.index');
 Route::get('order/{id}', [OrderController::class, 'show'])->name('order.show');
 Route::post('order/{id}/status', [OrderController::class, 'updateStatus'])->name('order.status');
+Route::get('order/{id}/invoice', [OrderController::class, 'invoice'])->name('order.invoice');
+Route::post('order/{id}/manual-refund', [OrderController::class, 'manualRefund'])->name('order.manual-refund');
+Route::post('/order/{id}/cancel', [OrderController::class, 'cancelByUser'])->name('order.cancel');
 
 //shipping-method
 Route::resource('shipping-method', ShippingMethodController::class);
@@ -237,3 +245,20 @@ Route::get('address/{id}/edit', [AddressController::class, 'edit'])->name('addre
 Route::patch('address/{id}', [AddressController::class, 'update'])->name('address.update');
 Route::delete('address/{id}', [AddressController::class, 'destroy'])->name('address.destroy');
 Route::get('province/{province}/cities', [AddressController::class, 'citiesByProvince'])->name('address.cities');
+
+//coupon
+Route::resource('coupon', CouponController::class);
+Route::get('coupon-status/{id}/{type}/{status}', [CouponController::class, 'status'])->name('coupon.status');
+
+//gift-card
+Route::resource('gift-card', GiftCardController::class)->except(['show']);
+Route::get('gift-card-status/{id}/{type}/{status}', [GiftCardController::class, 'status'])->name('gift-card.status');
+Route::get('my-gift-cards', [GiftCardUsageController::class, 'index'])->name('gift-card-usage.index');
+Route::get('my-gift-cards/{code}', [GiftCardUsageController::class, 'show'])->name('gift-card-usage.show');
+
+//wallet
+Route::get('wallet-charge-request', [WalletChargeRequestController::class, 'index'])->name('wallet-charge-request.index');
+Route::post('wallet-charge-request/{id}/approve', [WalletChargeRequestController::class, 'approve'])->name('wallet-charge-request.approve');
+Route::post('wallet-charge-request/{id}/reject', [WalletChargeRequestController::class, 'reject'])->name('wallet-charge-request.reject');
+Route::get('wallet', [WalletController::class, 'index'])->name('wallet.index');
+Route::post('wallet/charge-request', [WalletController::class, 'storeChargeRequest'])->name('wallet.charge-request.store');

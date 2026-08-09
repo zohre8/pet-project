@@ -34,7 +34,7 @@
         </div>
 
         <ul class="side-menu">
-               @if(session()->has('admin_id'))
+            @if(session()->has('admin_id'))
                 <li class="slide">
                     <a class="btn btn-danger w-100" href="{{route('admin.user.back.login')}}">
                         <i class="fa fa-sign-out sidemenu_icon"></i>
@@ -48,6 +48,20 @@
                     <span class="side-menu__label">صفحه اصلی وبسایت</span>
                 </a>
             </li>
+            <li class="slide">
+                <a class="side-menu__item" data-toggle="slide" href="#">
+                    <i class="fa fa-dollar sidemenu_icon"></i>
+                    <span class="side-menu__label">کیف پول</span><i class="angle fa fa-angle-left"></i>
+                </a>
+                <ul class="slide-menu">
+                    @can('wallet_charge_review')
+                        <li><a href="{{route('admin.wallet-charge-request.index')}}" class="slide-item">شارژ کیف پول</a></li>
+                    @endcan
+
+                    <li><a href="{{route('admin.wallet.index')}}" class="slide-item">تراکنش</a></li>
+                </ul>
+            </li>
+
             @canany(['permission_cat_list','permission_list','role_list'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
@@ -78,7 +92,8 @@
                             {{-- <li><a href="{{route('admin.user.index')}}" class="slide-item"> کاربران</a></li> --}}
                             <li><a href="{{route('admin.user.index')}}" class="slide-item">دیگر</a></li>
 
-                            <li><a href="{{route('admin.user.index',['role'=>'user'])}}" class="slide-item">مشتریان</a></li>
+                            <li><a href="{{route('admin.user.index',['role'=>'user'])}}" class="slide-item">مشتریان</a>
+                            </li>
                         @endcan
                     </ul>
                 </li>
@@ -105,7 +120,8 @@
                     </a>
                     <ul class="slide-menu">
                         @can('favorite_list')
-                            <li><a href="{{ route('admin.favorite.index') }}" class="slide-item">علاقمندی های من</a></li>
+                            <li><a href="{{ route('admin.favorite.index') }}" class="slide-item">علاقمندی های من</a>
+                            </li>
                         @endcan
                     </ul>
                 </li>
@@ -136,7 +152,7 @@
                     </ul>
                 </li>
             @endcan
-            @canany(['product_category_list','product_list','brand_list','product_feature_list','tag_list','coupon_list','service_product_list' ])
+            @canany(['product_category_list','product_list','brand_list','product_feature_list','tag_list','service_product_list' ])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
                         <i class="feather feather-share-2 sidemenu_icon"></i>
@@ -162,10 +178,6 @@
                         @can('tag_list')
                             <li><a href="{{route('admin.tag.index')}}" class="slide-item">تگ های محصولات</a></li>
                         @endcan
-
-                        @can('coupon_list')
-                            <li><a href="{{route('admin.discount.index')}}" class="slide-item"> لیست تخفیف ها </a></li>
-                        @endcan
                         @can('service_product_list')
                             <li><a href="{{route('admin.product-service.index')}}" class="slide-item">دسته های
                                     سرویس </a></li>
@@ -174,25 +186,43 @@
                     </ul>
                 </li>
             @endcan
-
-            {{-- درست شود بعد --}}
-
+            @canany(['coupon_list','gift_card_list'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#">
-                        <i class="fa fa-shopping-cart sidemenu_icon"></i>
-                        <span class="side-menu__label"> سفارشات</span><i class="angle fa fa-angle-left"></i>
+                        <i class="fa fa-info sidemenu_icon"></i>
+                        <span class="side-menu__label">هدیه و تخفیف</span><i class="angle fa fa-angle-left"></i>
                     </a>
                     <ul class="slide-menu">
-                        <li><a href="{{route('admin.order.index')}}" class="slide-item">همه سفارشات</a></li>
-                        @foreach($sidebarShippingMethods as $method)
-                            <li>
-                                <a class="slide-item" href="{{ route('admin.order.index', ['shipping_method_id' => $method->id]) }}">
-                                    {{ $method->title }}
-                                </a>
-                            </li>
-                        @endforeach
+                        @can('coupon_list')
+                            <li><a href="{{route('admin.coupon.index')}}" class="slide-item">کد تخفیف</a></li>
+                        @endcan
+                        @can('gift_card_list')
+                            <li><a href="{{route('admin.gift-card.index')}}" class="slide-item">کارت هدیه</a></li>
+                        @endcan
+                        <li><a href="{{route('admin.gift-card-usage.index')}}" class="slide-item">کارت هدیه استفاده
+                                شده</a></li>
                     </ul>
                 </li>
+            @endcan
+            {{-- درست شود بعد --}}
+
+            <li class="slide">
+                <a class="side-menu__item" data-toggle="slide" href="#">
+                    <i class="fa fa-shopping-cart sidemenu_icon"></i>
+                    <span class="side-menu__label"> سفارشات</span><i class="angle fa fa-angle-left"></i>
+                </a>
+                <ul class="slide-menu">
+                    <li><a href="{{route('admin.order.index')}}" class="slide-item">همه سفارشات</a></li>
+                    @foreach($sidebarShippingMethods as $method)
+                        <li>
+                            <a class="slide-item"
+                               href="{{ route('admin.order.index', ['shipping_method_id' => $method->id]) }}">
+                                {{ $method->title }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </li>
 
 
             <li class="slide">
@@ -210,23 +240,6 @@
 
                 </ul>
             </li>
-
-            <li class="slide">
-                <a class="side-menu__item" data-toggle="slide" href="#">
-                    <i class="fa fa-ticket sidemenu_icon"></i>
-                    <span class="side-menu__label"> کدهای تخفیف من</span><i class="angle fa fa-angle-left"></i>
-                </a>
-                <ul class="slide-menu">
-
-                    <li><a href="{{route('admin.service.index')}}" class="slide-item"> فعال</a></li>
-
-                    <li><a href="{{route('admin.faq.index')}}" class="slide-item"> استفاده شده</a></li>
-
-                    <li><a href="{{route('admin.banner.index')}}" class="slide-item">باطل شده </a></li>
-
-                </ul>
-            </li>
-
             {{-- درست شود بعد --}}
 
             @canany(['blog_list','blog_categor_list'])
