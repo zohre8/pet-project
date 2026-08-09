@@ -1,0 +1,43 @@
+@extends('admin.layouts.app',['req'=>true, 'date_picker' => true])
+
+@section('content')
+    <div class="row mt-5">
+        <div class="col-xl-12 col-md-12 col-lg-12">
+            <div class="card">
+                <div class="card-header  border-0">
+                    <h4 class="card-title">{{$title}}</h4>
+                </div>
+                <hr>
+                <div class="card-body">
+                    <p class="text-muted">کد کارت هدیه به‌صورت خودکار تولید می‌شود.</p>
+                    {{ Form::open(array('route' => 'admin.gift-card.store', 'method' => 'POST','id'=>'form_req')) }}
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{Form::label('initial_amount', 'مبلغ کارت هدیه (تومان) *')}}
+                                {{Form::number('initial_amount', null, array('class' => 'form-control'))}}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{Form::label('expires_at', 'تاریخ انقضا')}}
+                                {{Form::text('expires_at', null, array('class' => 'form-control persian_calendar'))}}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{Form::label('status', 'وضعیت *')}}
+                                {{ Form::select('status', ['active'=>'فعال','pending'=>'غیرفعال'], 'active', array('class' => 'form-control select2-show-search custom-select')) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 text-left">
+                        <hr/>
+                        {{Form::submit('افزودن',array('class'=>'btn btn-primary','onclick'=>"return confirm('برای ارسال فرم مطمئن هستید؟')"))}}
+                    </div>
+                    {{ Form::close() }}
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

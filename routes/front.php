@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Front\CartController;
 use App\Http\Controllers\Front\CheckoutController;
+use App\Http\Controllers\Front\CouponController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\PaymentController;
 use App\Http\Controllers\OrderController;
@@ -73,8 +74,16 @@ Route::delete('/cart/delete-all', [CartController::class, 'deleteAllInCart'])->n
 Route::middleware('auth')->group(function () {
     //checkout
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-    Route::get('/shipping-method/{shippingMethodId}/time-slots', [CheckoutController::class, 'timeSlots'])->name('checkout.time-slots');
+    Route::post('/checkout/shipping', [CheckoutController::class, 'storeShipping'])->name('checkout.shipping.store');
+    Route::get('/checkout/time-slots/{shippingMethodId}', [CheckoutController::class, 'timeSlots'])->name('checkout.time-slots');
+
+    //checkout step 2
+    Route::get('/checkout/payment', [CheckoutController::class, 'payment'])->name('checkout.payment');
+    Route::post('/checkout/payment', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout/coupon/apply', [CheckoutController::class, 'applyCoupon'])->name('checkout.coupon.apply');
+    Route::post('/checkout/coupon/remove', [CheckoutController::class, 'removeCoupon'])->name('checkout.coupon.remove');
+    Route::post('/checkout/gift-card/apply', [CheckoutController::class, 'applyGiftCard'])->name('checkout.gift-card.apply');
+    Route::post('/checkout/gift-card/remove', [CheckoutController::class, 'removeGiftCard'])->name('checkout.gift-card.remove');
 
     //payment
     Route::get('/payment/test/{order}/{authority}', [PaymentController::class, 'testShow'])->name('payment.test.show');
@@ -89,6 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::post('order/{id}/status', [OrderController::class, 'updateStatus'])->name('order.status');
 });
 
+Route::get('/coupons', [CouponController::class, 'index'])->name('coupon.index');
 
 //link
 Route::get('/{link}', [HomeController::class, 'link'])->name('front.landing');

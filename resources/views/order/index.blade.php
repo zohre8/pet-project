@@ -10,24 +10,29 @@
 
                 @can('order_filter')
                     <div class="card-body border-bottom">
-                        <form method="GET" class="d-flex gap-2 flex-wrap">
-                            <select name="shipping_method_id" class="form-control select2-show-search" style="max-width:220px" onchange="this.form.submit()">
-                                <option value="">همه روش‌های ارسال</option>
-                                @foreach($shippingMethods as $method)
-                                    <option value="{{ $method->id }}" {{ request('shipping_method_id') == $method->id ? 'selected' : '' }}>
-                                        {{ $method->title }} ({{ $method->orders_count }})
-                                    </option>
-                                @endforeach
-                            </select>
-
-                            <select name="status" class="form-control select2-show-search" style="max-width:220px" onchange="this.form.submit()">
-                                <option value="">همه وضعیت‌ها</option>
-                                @foreach(['pending_payment','processing','shipped','delivered','canceled','expired'] as $status)
-                                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                        {{ (new \App\Models\Order(['status'=>$status]))->statusLabel() }}
-                                    </option>
-                                @endforeach
-                            </select>
+                        <form method="GET">
+                            <div class="row">
+                                <div class="col-6">
+                                    <select name="shipping_method_id" class="form-control  select2-show-search" style="max-width:220px" onchange="this.form.submit()">
+                                        <option value="">همه روش‌های ارسال</option>
+                                        @foreach($shippingMethods as $method)
+                                            <option value="{{ $method->id }}" {{ request('shipping_method_id') == $method->id ? 'selected' : '' }}>
+                                                {{ $method->title }} ({{ $method->orders_count }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <select name="status" class="form-control col-6 select2-show-search" style="max-width:220px" onchange="this.form.submit()">
+                                        <option value="">همه وضعیت‌ها</option>
+                                        @foreach(['pending_payment','processing','preparing','shipped','delivered','canceled','refunded_from_bank','expired'] as $status)
+                                            <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
+                                                {{ (new \App\Models\Order(['status'=>$status]))->statusLabel() }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 @endcan
@@ -42,6 +47,7 @@
                                     <th>خریدار</th>
                                 @endcan
                                 <th>روش ارسال</th>
+                                <th>روش پرداخت</th>
                                 <th>مبلغ کل</th>
                                 <th>وضعیت</th>
                                 <th>تاریخ</th>
@@ -56,6 +62,17 @@
                                         <td>{{ $item->user->name ?? '-' }}</td>
                                     @endcan
                                     <td>{{ $item->shipping_title_snapshot ?? '-' }}</td>
+                                    <td>
+                                        @php
+                                            $sourceLabel = match($item->payment_source) {
+                                                'wallet' => 'کیف پول',
+                                                'cod' => 'پرداخت درب منزل',
+                                                'gateway' => 'درگاه آنلاین',
+                                                default => '-',
+                                            };
+                                        @endphp
+                                        {{$sourceLabel}}
+                                    </td>
                                     <td>{{ number_format($item->total) }} تومان</td>
                                     <td><span class="badge bg-primary">{{ $item->statusLabel() }}</span></td>
                                     <td>{{ verta($item->created_at)->format('d F Y') }}</td>

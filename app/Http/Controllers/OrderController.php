@@ -52,8 +52,8 @@ class OrderController extends Controller
         $this->authorizeAdmin();
 
         $request->validate([
-            'status' => 'required|in:processing,shipped,delivered,canceled',
-            'tracking_code' => 'nullable|string|max:100',
+            'status'         => 'required|in:preparing,shipped,delivered,canceled',
+            'tracking_code'  => 'nullable|string|max:100',
         ]);
 
         $order = Order::findOrFail($id);
@@ -61,10 +61,10 @@ class OrderController extends Controller
         try {
 
             if ($request->status === 'canceled') {
-                app(OrderService::class)->cancel($order);
+                app(OrderService::class)->cancel($order, isAdmin: true);
             } else {
                 $order->update([
-                    'status' => $request->status,
+                    'status'        => $request->status,
                     'tracking_code' => $request->tracking_code ?? $order->tracking_code,
                 ]);
             }
@@ -76,8 +76,49 @@ class OrderController extends Controller
         }
     }
 
+    public function cancelByUser($id)
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($id);
+
+        try {
+            app(OrderService::class)->cancel($order, isAdmin: false);
+            return back()->with('flash_message', 'سفارش شما با موفقیت لغو شد و مبلغ به کیف پول بازگشت داده شد');
+        } catch (\Exception $e) {
+            return back()->with('err_message', $e->getMessage());
+        }
+    }
+
+    public function manualRefund(Request $request, $id)
+    {
+        $this->authorizeAdmin();
+
+        $request->validate(['refund_note' => 'required|string|max:500']);
+
+        $order = Order::findOrFail($id);
+
+        try {
+            app(OrderService::class)->markManualRefund($order, $request->refund_note);
+            return back()->with('flash_message', 'بازگشت وجه دستی ثبت شد و وضعیت سفارش به‌روزرسانی شد');
+        } catch (\Exception $e) {
+            return back()->with('err_message', $e->getMessage());
+        }
+    }
+
     protected function authorizeAdmin()
     {
         abort_unless(Auth::user()->hasAnyRole(['developer', 'admin']), 403);
+    }
+
+    public function invoice($id)
+    {
+        $query = Order::with(['items.product', 'items.variant', 'shippingMethod', 'address', 'user']);
+
+        if (!Auth::user()->hasAnyRole(['developer', 'admin'])) {
+            $query->where('user_id', Auth::id());
+        }
+
+        $order = $query->findOrFail($id);
+
+        return view('order.invoice', compact('order'));
     }
 }

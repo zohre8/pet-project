@@ -58,7 +58,15 @@ class User extends Authenticatable
     {
         return $this->hasOne('App\Models\UserToken', 'user_id');
     }
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class);
+    }
 
+    public function walletChargeRequests()
+    {
+        return $this->hasMany(WalletChargeRequest::class);
+    }
     public function wishlists()
     {
         return $this->hasMany(Wishlist::class);
