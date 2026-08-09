@@ -53,6 +53,12 @@ class Category extends Model
     return self::makeCategoryTree($categories);
 }
 
+
+
+
+
+
+
 public function getBreadcrumbAttribute()
 {
     $items = [];
@@ -133,9 +139,33 @@ private static function makeCategoryTree($categories, $level = 0, &$result = [])
     return array_reverse($categories);
 }
 
-     public function products()
+    //  public function products()
+    // {
+    //     return $this->hasMany(Product::class,'category_id');
+    // }
+
+    public function products()
     {
-        return $this->hasMany(Product::class,'category_id');
+        return $this->belongsToMany(
+            Product::class,
+            'product_categories',
+            'category_id',
+            'product_id'
+        );
+    }
+
+   public function getCategoryPathAttribute()
+    {
+        $path = [];
+
+        $category = $this;
+
+        while ($category) {
+            $path[] = $category->title;
+            $category = $category->parent;
+        }
+
+        return array_reverse($path);
     }
 
 
@@ -256,18 +286,36 @@ private static function makeCategoryTree($categories, $level = 0, &$result = [])
     //         ->get();
     // }
 
-    public function homepageProducts($limit = 8)
-    {
-        return Product::active()
-            ->whereIn('category_id', $this->getAllChildrenIds())
-            ->with([
-                'photo',
-                'firstVariant'
-            ])
-            ->latest()
-            ->take($limit)
-            ->get();
-    }
+    // public function homepageProducts($limit = 8)
+    // {
+    //     return Product::active()
+    //         ->whereIn('category_id', $this->getAllChildrenIds())
+    //         ->with([
+    //             'photo',
+    //             'firstVariant'
+    //         ])
+    //         ->latest()
+    //         ->take($limit)
+    //         ->get();
+    // }
+
+   public function homepageProducts($limit = 8)
+{
+    $categoryIds = $this->getAllChildrenIds();
+
+    return Product::active()
+        ->whereHas('categories', function ($query) use ($categoryIds) {
+            $query->whereIn('categories.id', $categoryIds);
+        })
+        ->with([
+            'photo',
+            'firstVariant',
+            'categories'
+        ])
+        ->latest()
+        ->take($limit)
+        ->get();
+}
 
      public function scopeActive($query)
     {

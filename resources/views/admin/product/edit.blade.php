@@ -80,46 +80,69 @@
                             @endforeach
                         </div>
 
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                {{Form::label('description', 'دسته اصلی')}}
 
-                                <select id="parent_category" class="form-control">
 
-                                    <option value="">انتخاب کنید</option>
+    {{-- دسته اصلی --}}
+    <div class="col-md-4">
+        <div class="form-group">
+            <label for="parent_category">دسته اصلی</label>
 
-                                    @foreach($cats as $cat)
+            <select
+                id="parent_category"
+                name="parent_category[]"
+                class="form-control select2-show-search"
+                multiple
+            >
+                @foreach($cats as $cat)
+                    @if(is_null($cat->parent_id))
+                        <option
+                            value="{{ $cat->id }}"
+                            {{ in_array((int)$cat->id, $selectedCategoryIds ?? []) ? 'selected' : '' }}
+                        >
+                            {{ $cat->title }}
+                        </option>
+                    @endif
+                @endforeach
+            </select>
+        </div>
+    </div>
 
-                                        <option value="{{$cat->id}}">
-                                            {{$cat->title}}
-                                        </option>
+    {{-- زیر دسته --}}
+    <div class="col-md-4" id="child_box" style="display:none;">
+        <div class="form-group">
+            <label for="child_category">زیر دسته</label>
 
-                                    @endforeach
+            <select
+                id="child_category"
+                name="child_category[]"
+                class="form-control select2-show-search"
+                multiple
+            ></select>
+        </div>
+    </div>
 
-                                </select>
+    {{-- زیر دسته دوم --}}
+    <div class="col-md-4" id="last_box" style="display:none;">
+        <div class="form-group">
+            <label for="last_category">زیر دسته دوم</label>
 
-                            </div>
-                        </div>
+            <select
+                id="last_category"
+                name="last_category[]"
+                class="form-control select2-show-search"
+                multiple
+            ></select>
+        </div>
+    </div>
 
-                        <div class="col-md-4"  id="child_box" style="display:none;" >
-                            <div class="form-group">
-                                {{Form::label('description', 'زیر دسته ')}}
-                                <select id="child_category" class="form-control">
-                                    <option value="">انتخاب کنید</option>
-                                </select>
-                            </div>
-                        </div>
 
-                        <div class="col-md-4" id="last_box" style="display:none;" >
-                            <div class="form-group">
-                                {{Form::label('description', 'زیر دسته دوم ')}}
-                                <select id="last_category" class="form-control">
-                                    <option value="">انتخاب کنید</option>
-                                </select>
-                            </div>
-                        </div>
 
-                        <input type="hidden" name="category_id" id="category_id"  value="{{$item->category_id}}">
+<input
+    type="hidden"
+    name="category_ids"
+    id="category_ids"
+    value="{{ json_encode($selectedCategoryIds ?? []) }}"
+>
                         @if(count($brands))
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -382,388 +405,413 @@
 @endsection
 @push('in_tag_script')
 <script>
+$(document).ready(function () {
 
-    $(document).ready(function(){
+    const allCategories = @json($allCategories ?? []);
+    const selectedIds = @json($selectedCategoryIds ?? []).map(Number);
 
-    let grandParent = "{{ $grandParent?->id }}";
-    let parent = "{{ $parent?->id }}";
-    let category = "{{ $category?->id }}";
+    function getCategoryLevels() {
 
+        let level1 = [];
+        let level2 = [];
+        let level3 = [];
 
-    if(!grandParent && !parent){
+        selectedIds.forEach(function (id) {
 
-        $('#parent_category')
-            .val(category)
-            .trigger('change');
+            const cat = allCategories.find(function (item) {
+                return Number(item.id) === Number(id);
+            });
 
-        $('#category_id').val(category);
+            if (!cat) return;
+            if (cat.parent_id === null) {
 
-        return;
+                level1.push(Number(cat.id));
+
+                return;
+            }
+
+            const parent = allCategories.find(function (item) {
+                return Number(item.id) === Number(cat.parent_id);
+            });
+
+            if (!parent) return;
+            if (parent.parent_id === null) {
+
+                level2.push(Number(cat.id));
+
+                return;
+            }
+
+            level3.push(Number(cat.id));
+        });
+
+        return {
+            level1: level1,
+            level2: level2,
+            level3: level3
+        };
     }
 
+    function loadChildren(ids, selectId, boxId, selectedIds, callback) {
 
-    if(grandParent){
+        if (!ids || ids.length === 0) {
 
-        $('#parent_category')
-            .val(grandParent)
-            .trigger('change');
+            $(selectId).empty().trigger('change');
+            $(boxId).hide();
 
+            if (callback) {
+                callback([]);
+            }
 
-        setTimeout(function(){
-
-            $('#child_category')
-                .val(parent)
-                .trigger('change');
-
-
-        },500);
-
-
-        setTimeout(function(){
-
-            $('#last_category')
-                .val(category);
-
-            $('#category_id')
-                .val(category);
-
-
-        },1000);
-
-
-    }else{
-
-
-        // فقط یک زیر دسته داریم
-        $('#parent_category')
-            .val(parent)
-            .trigger('change');
-
-
-        setTimeout(function(){
-
-            $('#child_category')
-                .val(category);
-
-            $('#category_id')
-                .val(category);
-
-        },500);
-
-    }
-
-});
-
-    $('#parent_category').on('change', function () {
-
-        let id = $(this).val();
-
-        $('#category_id').val(id);
-
-        $('#child_category').html('<option value="">انتخاب کنید</option>');
-        $('#last_category').html('<option value="">انتخاب کنید</option>');
-
-        $('#child_box').hide();
-        $('#last_box').hide();
-
-
-        if(id == ''){
             return;
         }
-
 
         $.ajax({
 
             url: "{{ route('admin.category.children') }}",
 
-            type:"GET",
+            type: "GET",
 
-            data:{
-                id:id
+            data: {
+                'ids[]': ids
             },
 
-            success:function(res){
+            success: function (res) {
 
+                $(selectId).empty();
 
-                if(res.length){
+                if (res && res.length > 0) {
 
-                    $('#child_box').show();
+                    $.each(res, function (index, item) {
 
+                        const isSelected =
+                            selectedIds &&
+                            selectedIds.includes(Number(item.id));
 
-                    $.each(res,function(index,item){
-
-                        $('#child_category').append(
-                            '<option value="'+item.id+'">'+item.title+'</option>'
+                        $(selectId).append(
+                            $('<option>', {
+                                value: item.id,
+                                text: item.title,
+                                selected: isSelected
+                            })
                         );
 
                     });
 
+                    $(boxId).show();
 
+                    $(selectId).trigger('change.select2');
+
+                } else {
+
+                    $(boxId).hide();
                 }
 
+                if (callback) {
+                    callback(res || []);
+                }
+            },
 
+            error: function () {
+
+                $(boxId).hide();
+
+                if (callback) {
+                    callback([]);
+                }
             }
-
         });
+    }
 
+    function updateCategoryIds() {
 
+        let level1 = $('#parent_category').val() || [];
+        let level2 = $('#child_category').val() || [];
+        let level3 = $('#last_category').val() || [];
+
+        let ids = [
+            ...level1,
+            ...level2,
+            ...level3
+        ];
+
+        ids = [...new Set(ids.map(Number))];
+
+        $('#category_ids').val(JSON.stringify(ids));
+    }
+
+    $('#parent_category').on('change', function () {
+
+        const ids = ($(this).val() || []).map(Number);
+
+        $('#child_category')
+            .empty()
+            .trigger('change');
+
+        $('#last_category')
+            .empty()
+            .trigger('change');
+
+        $('#last_box').hide();
+
+        if (ids.length === 0) {
+
+            $('#child_box').hide();
+
+            updateCategoryIds();
+
+            return;
+        }
+
+        loadChildren(
+            ids,
+            '#child_category',
+            '#child_box',
+            []
+        );
+
+        updateCategoryIds();
     });
 
     $('#child_category').on('change', function () {
 
-        let id=$(this).val();
+        const ids = ($(this).val() || []).map(Number);
 
-        if(id){
-            $('#category_id').val(id);
-        }
+        $('#last_category')
+            .empty()
+            .trigger('change');
 
-        $('#last_category').html('<option value="">انتخاب کنید</option>');
         $('#last_box').hide();
 
-        if(!id){
+        if (ids.length === 0) {
+
+            updateCategoryIds();
+
             return;
         }
 
-        $.ajax({
+        loadChildren(
+            ids,
+            '#last_category',
+            '#last_box',
+            []
+        );
 
-            url:"{{ route('admin.category.children') }}",
+        updateCategoryIds();
+    });
 
-            type:"GET",
+    $('#last_category').on('change', function () {
 
-            data:{
-                id:id
-            },
+        updateCategoryIds();
 
-            success:function(res){
+    });
 
-                if(res.length){
+    const levels = getCategoryLevels();
 
-                    $('#last_box').show();
 
-                    $.each(res,function(index,item){
+    $('#parent_category')
+        .val(levels.level1.map(String))
+        .trigger('change.select2');
 
-                        $('#last_category').append(
+    if (levels.level1.length > 0) {
 
-                            '<option value="'+item.id+'">'+item.title+'</option>'
-                        );
+        loadChildren(
+            levels.level1,
+            '#child_category',
+            '#child_box',
+            levels.level2,
 
-                    });
+            function () {
 
+                if (levels.level2.length > 0) {
+
+                    loadChildren(
+                        levels.level2,
+                        '#last_category',
+                        '#last_box',
+                        levels.level3,
+
+                        function () {
+
+                            updateCategoryIds();
+
+                        }
+                    );
+
+                } else {
+
+                    updateCategoryIds();
                 }
-
             }
-        });
+        );
 
-    });
+    } else {
 
-    $('#last_category').on('change', function(){
-
-        let id=$(this).val();
-
-        if(id){
-            $('#category_id').val(id);
-        }
-
-    });
-    //#addVariant
-
+        updateCategoryIds();
+    }
 
     function calculateTotalStock() {
 
         let total = 0;
-        let mintotal=0;
+        let minTotal = 0;
 
-        $('.variant-stock').each(function(){
-
+        $('.variant-stock').each(function () {
             total += parseInt($(this).val()) || 0;
-
         });
 
-        $('.variant-minstock').each(function(){
-
-            mintotal += parseInt($(this).val()) || 0;
-
+        $('.variant-minstock').each(function () {
+            minTotal += parseInt($(this).val()) || 0;
         });
 
         $('#totalStock').val(total);
-
-        $('#totalminStock').val(mintotal);
+        $('#totalminStock').val(minTotal);
     }
 
-    document.addEventListener('input', function(e){
 
-        if(
-            e.target.classList.contains('variant-stock') ||
-            e.target.classList.contains('variant-minstock')
-        ){
-            calculateTotalStock();
-        }
+    $(document).on('input', '.variant-stock, .variant-minstock', function () {
+        calculateTotalStock();
     });
 
 
     calculateTotalStock();
 
-    //#addVariant
 
     let variantIndex = {{ count($variants) }};
-    $('#addVariant').click(function () {
+
+
+    $('#addVariant').on('click', function () {
 
         let html = `
-        <div class="card mb-3 variant-item">
-            <div class="card-body">
+            <div class="card mb-3 variant-item">
 
-                <div class="d-flex justify-content-between mb-3">
-                    <h5>تنوع ${variantIndex + 1}</h5>
+                <div class="card-body">
 
-                    <button type="button" class="btn btn-danger btn-sm removeVariant">
-                        حذف
-                    </button>
-                </div>
+                    <div class="d-flex justify-content-between mb-3">
 
-                <div class="row">
-                    <input type="hidden" name="variants[${variantIndex}][id]" value="">
-                    <div class="col-md-2">
-                        <div class="form-group">
-                            <label>ویژگی</label>
-                            <input
-                              type="text"
-                              name="variants[${variantIndex}][title]"
-                              placeholder="مثال: سایز،..."
-                              class="form-control">
-                      </div>
-                  </div>
+                        <h5>تنوع ${variantIndex + 1}</h5>
 
-                  <div class="col-md-2">
-                    <div class="form-group">
-                        <label>مقدار</label>
-                        <input
-                              type="text"
-                              name="variants[${variantIndex}][value]"
-                              placeholder="مثال: اسمال(s) مناسب برای سگ و گربه..."
-                              class="form-control">
+                        <button
+                            type="button"
+                            class="btn btn-danger btn-sm removeVariant">
+                            حذف
+                        </button>
+
                     </div>
-                </div>
-                    <div class="col-md-2">
-                        <div class="form-group">
-                            <label>قیمت</label>
-                            <input
-                                type="number"
-                                name="variants[${variantIndex}][price]"
-                                class="form-control">
+
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+
+                                <label>ویژگی</label>
+
+                                <input
+                                    type="text"
+                                    name="variants[${variantIndex}][title]"
+                                    placeholder="مثال: سایز"
+                                    class="form-control">
+
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-2">
-                      <div class="form-group">
-                          <label>قیمت ویژه</label>
-                          <input
-                              type="number"
-                              name="variants[${variantIndex}][price_vip]"
-                               value="0"
-                              class="form-control">
-                      </div>
-                    </div>
 
-                    <div class="col-md-2">
-                        <div class="form-group">
-                            <label>موجودی</label>
-                            <input
-                                type="number"
-                                value="0"
-                                name="variants[${variantIndex}][stock]"
-                                class="form-control variant-stock">
+                        <div class="col-md-2">
+                            <div class="form-group">
+
+                                <label>مقدار</label>
+
+                                <input
+                                    type="text"
+                                    name="variants[${variantIndex}][value]"
+                                    placeholder="مثال: Small"
+                                    class="form-control">
+
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-2">
-                        <div class="form-group">
-                            <label>نقطه سفارش</label>
-                            <input
-                                type="number"
-                                value="5"
-                                name="variants[${variantIndex}][low_stock_limit]"
-                                class="form-control variant-minstock">
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+
+                                <label>قیمت</label>
+
+                                <input
+                                    type="number"
+                                    name="variants[${variantIndex}][price]"
+                                    value="0"
+                                    class="form-control">
+
+                            </div>
                         </div>
-                    </div>
 
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+
+                                <label>قیمت ویژه</label>
+
+                                <input
+                                    type="number"
+                                    name="variants[${variantIndex}][price_vip]"
+                                    value="0"
+                                    class="form-control">
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+
+                                <label>موجودی</label>
+
+                                <input
+                                    type="number"
+                                    name="variants[${variantIndex}][stock]"
+                                    value="0"
+                                    class="form-control variant-stock">
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+
+                                <label>نقطه سفارش</label>
+
+                                <input
+                                    type="number"
+                                    name="variants[${variantIndex}][low_stock_limit]"
+                                    value="5"
+                                    class="form-control variant-minstock">
+
+                            </div>
+                        </div>
+
+                    </div>
 
                 </div>
-
             </div>
-        </div>`;
+        `;
 
         $('#variantBox').append(html);
 
         variantIndex++;
-        calculateTotalStock();
-
-    });
-
-    $(document).on('click','.removeVariant',function(){
-
-        $(this).closest('.variant-item').remove();
 
         calculateTotalStock();
-
     });
 
-    //change variant
-  $(document).on('change','.variant-attribute',function(){
 
-    let attribute_id = $(this).val();
+    $(document).on('click', '.removeVariant', function () {
 
-    let valueSelect = $(this)
-        .closest('.variant-item')
-        .find('.variant-value');
+        $(this)
+            .closest('.variant-item')
+            .remove();
 
-
-    valueSelect.html(
-        '<option value="">در حال دریافت...</option>'
-    );
-
-
-    if(attribute_id == ''){
-        valueSelect.html(
-            '<option value="">انتخاب کنید</option>'
-        );
-        return;
-    }
-
-
-    $.ajax({
-
-        url: "{{ route('admin.attribute.items') }}",
-
-        type:"GET",
-
-        data:{
-            attribute_id: attribute_id
-        },
-
-        success:function(res){
-
-            valueSelect.html(
-                '<option value="">انتخاب کنید</option>'
-            );
-
-
-            $.each(res,function(index,item){
-
-                valueSelect.append(
-                    `
-                    <option value="${item.id}">
-                        ${item.title}
-                    </option>
-                    `
-                );
-
-            });
-
-        }
-
+        calculateTotalStock();
     });
 
 });
-
 </script>
 @endpush

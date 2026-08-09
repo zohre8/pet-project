@@ -26,6 +26,29 @@ class Product extends Model
         return $this->belongsTo(Category::class,'category_id');
     }
 
+    public function categories()
+    {
+        return $this->belongsToMany(
+            Category::class,
+            'product_categories',
+            'product_id',
+            'category_id'
+        );
+    }
+
+    public function getLeafCategoriesAttribute()
+    {
+        return $this->categories->filter(function ($category) {
+
+            return !$this->categories->contains(function ($cat) use ($category) {
+
+                return $cat->parent_id == $category->id;
+
+            });
+
+        });
+    }
+
     public function brand()
     {
         return $this->belongsTo(Brand::class,'brand_id');

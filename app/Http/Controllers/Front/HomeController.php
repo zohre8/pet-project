@@ -522,8 +522,9 @@ class HomeController extends Controller
             if($category){
                 $selectedCategories = [$category->getRootParent()->id];
                 $ids = $category->getAllChildrenIds();
-                $query->whereHas('product',function($q) use($ids){
-                    $q->whereIn('category_id',$ids);
+
+                $query->whereHas('product.categories', function ($q) use ($ids) {
+                    $q->whereIn('categories.id', $ids);
                 });
             }
         }
@@ -667,7 +668,7 @@ class HomeController extends Controller
     $baseQuery = ProductVariant::with([
         'product.photo',
         'product.brand',
-        'product.category',
+       'product.categories',
         'attributeItem',
         'attribute'
     ])->where('status', 'active');
@@ -678,8 +679,8 @@ class HomeController extends Controller
                 ->orWhereHas('brand', function ($brand) use ($q) {
                     $brand->where('title', 'like', "%{$q}%");
                 })
-                ->orWhereHas('category', function ($cat) use ($q) {
-                    $cat->where('title', 'like', "%{$q}%");
+                ->orWhereHas('categories', function ($cat) use ($q) {
+                     $cat->where('title', 'like', "%{$q}%");
                 });
         });
     }
@@ -690,22 +691,46 @@ class HomeController extends Controller
         });
     }
 
+    // if (!empty($categories)) {
+    //     $categoryIds = [];
+
+    //     foreach ($categories as $categoryId) {
+    //         $category = Category::find($categoryId);
+    //         if ($category) {
+    //             $categoryIds = array_merge($categoryIds, $category->getAllChildrenIds());
+    //         }
+    //     }
+
+    //     if (!empty($categoryIds)) {
+    //         $baseQuery->whereHas('product', function ($q) use ($categoryIds) {
+    //             $q->whereIn('category_id', $categoryIds);
+    //         });
+    //     }
+    // }
+
     if (!empty($categories)) {
-        $categoryIds = [];
 
-        foreach ($categories as $categoryId) {
-            $category = Category::find($categoryId);
-            if ($category) {
-                $categoryIds = array_merge($categoryIds, $category->getAllChildrenIds());
-            }
-        }
+    $categoryIds = [];
 
-        if (!empty($categoryIds)) {
-            $baseQuery->whereHas('product', function ($q) use ($categoryIds) {
-                $q->whereIn('category_id', $categoryIds);
-            });
+    foreach ($categories as $categoryId) {
+        $category = Category::find($categoryId);
+
+        if ($category) {
+            $categoryIds = array_merge(
+                $categoryIds,
+                $category->getAllChildrenIds()
+            );
         }
     }
+
+    $categoryIds = array_unique($categoryIds);
+
+    if (!empty($categoryIds)) {
+        $baseQuery->whereHas('product.categories', function ($q) use ($categoryIds) {
+            $q->whereIn('categories.id', $categoryIds);
+        });
+    }
+}
 
     if ($discount || $stock) {
         $baseQuery->where(function ($q) use ($discount, $stock) {
